@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "seed": 42,
+  "max_changed_words": 1,
+  "perturbation": {
+    "mappings": {
+      "letter_digit": [["o", "0"], ["l", "1"]],
+      "multi_character": [["m", "rn"], ["rn", "m"]]
+    },
+    "subtype_weights": {"letter_digit": 1, "multi_character": 1, "internal_space": 1},
+    "min_word_length": 3,
+    "min_fragment_length": 2
+  },
+  "correction": {
+    "min_df": 5,
+    "min_frequency_ratio": 5,
+    "min_context_df": 2,
+    "min_fragment_length": 2
+  }
+}

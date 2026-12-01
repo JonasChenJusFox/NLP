@@ -83,6 +83,12 @@ edits and do not establish universal robustness or statistical significance.
 
 ## Run locally
 
+An opt-in follow-up experiment adds synthetic OCR-like noise, conservative
+C+OCR post-correction and a fixed-model preprocessing ablation. It preserves
+the original frozen study and default demo. See
+[`docs/ocr-extension.md`](docs/ocr-extension.md) for verified literature,
+training/evaluation/freezing commands, metrics and limitations.
+
 Use Python 3.9+ from the project root. The frozen experiment uses scikit-learn 1.6.1.
 
 ```sh
