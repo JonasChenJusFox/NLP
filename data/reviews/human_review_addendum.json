@@ -1,14 +1,18 @@
 {
   "schema_version": 1,
-  "status": "pending",
-  "purpose": "Record actual human verification separately from the original AI-assisted quarantine decision without changing frozen evidence.",
+  "status": "completed_user_confirmed",
+  "purpose": "Record the completed human review of quarantine and perturbation evidence while preserving original frozen inputs.",
   "original_manifest": {
     "path": "data/reviews/label_review.json",
-    "sha256": "d54780a4d3e270d29a9a54aeeaed544a68ddd30723b66bb44dcc788acbcca853"
+    "sha256": "d54780a4d3e270d29a9a54aeeaed544a68ddd30723b66bb44dcc788acbcca853",
+    "source": "git_history",
+    "git_commit": "9edc7bef7f7a36326c85be51344f864231cda06d"
   },
   "original_decisions": {
     "path": "data/reviews/label_review.csv",
-    "sha256": "99f4cb214d528bffcfc54ad307d720743a03f9723dc775fc712100dac06a62f2"
+    "sha256": "99f4cb214d528bffcfc54ad307d720743a03f9723dc775fc712100dac06a62f2",
+    "source": "git_history",
+    "git_commit": "9edc7bef7f7a36326c85be51344f864231cda06d"
   },
   "reviewed_split": {
     "path": "data/processed/splits.csv",
@@ -20,28 +24,107 @@
     "spam": 36,
     "ham": 1
   },
-  "ai_assistance": {
-    "recorded_reviewer": "Codex (AI-assisted adjudication; user delegated judgment)",
-    "work": "Reviewed the mixed-label training template group and recommended whole-group quarantine because recipient consent, contact relationships and per-record source context were unavailable.",
-    "second_review": "The recorded second AI review agreed with quarantine and preservation of original labels.",
-    "limits": "Delegated user authorization and a second AI review do not establish independent human verification or spam/ham ground truth."
+  "human_reviewer": "Jonas Chen",
+  "reviewed_at": "2026-12-08",
+  "reviewed_message_ids": [
+    "0eeefeaf35b8ec4a0363",
+    "13dc1ff953da76b357e8",
+    "1445d32bf7b7cb242a2e",
+    "2650467e38f1d7b10597",
+    "291af2db08eab4f1b77e",
+    "2a233420dda84bbadda8",
+    "386805b67b4b70a0c00d",
+    "3e167f6918796a4e7851",
+    "4c78ef95ff1c9044236f",
+    "53aa1d26189892469dde",
+    "599f0998e11c7fabfa48",
+    "5b069207fdb92ea69043",
+    "6803c22f6b1bae40317a",
+    "6f3aeae961ca45a1f1a9",
+    "7fcdbb8610ba4d3427f6",
+    "81a67f892fc36aa17d66",
+    "89fa8866833c90e69a4d",
+    "921353ecb6fb06ecd438",
+    "934e1063ec6294ad0854",
+    "97344cebd61fb7468f22",
+    "9e2c86557b3f76e724fd",
+    "a065e49246459a47abd3",
+    "a48a87253e21f00af92e",
+    "b7954198fa1a32ade661",
+    "b83280b4c1ec2a1f8069",
+    "b84339b8316af36db828",
+    "b9ceaba3643a39a2f32a",
+    "bfb2d762c80ed2e6a630",
+    "c0a698f03e3399a953ca",
+    "c1b4d5e4992a27575db0",
+    "c298d9f653dac66f5c84",
+    "e1645e47df44d8d26652",
+    "ed086fc6a594b717ae2a",
+    "ef413d9f8612236a1a14",
+    "f2ddf11bce708caf71c5",
+    "fd43f924d5a21f911c49",
+    "fde9404b46d1a170b61c"
+  ],
+  "completed_checks": [
+    "All 37 complete released message texts, original labels, stable identifiers, and review decisions.",
+    "Exact text and label correspondence to both converted raw CSV and pinned upstream release.",
+    "Shared notification/referral body and the one missing sender-like prefix.",
+    "Whole-group recorded quarantine, preservation of source labels, and exclusion from the current train/dev/test inventory.",
+    "Complete source-record disposition accounting and current split/audit/decision-manifest hashes against recorded frozen evidence."
+  ],
+  "planned_checks": [],
+  "unverifiable_context": [
+    "recipient consent",
+    "sender-recipient relationship",
+    "per-record source/collection context"
+  ],
+  "human_notes": [
+    "Jonas Chen personally completed both review scopes on 2026-12-08, as explicitly confirmed by the user.",
+    "Jonas Chen personally rechecked all 237 existing records, verdicts and reasons and confirmed agreement without changing the scientific judgments or reasons.",
+    "The historical pre-quarantine snapshot is unavailable, so this audit did not independently repeat the earlier before/after held-out comparison."
+  ],
+  "interpretation": "Jonas Chen's review completion is recorded from explicit user confirmation. Source labels and missing recipient/source context remain unresolved; no independent label ground truth is claimed.",
+  "completion_basis": "User explicitly confirmed completed human review in this conversation",
+  "human_confirmation_received": true,
+  "perturbation_review": {
+    "path": "data/reviews/perturbation_review_20261208.json",
+    "sample_size": 200,
+    "reviewed_at": "2026-12-08",
+    "reviewer": "Jonas Chen",
+    "status": "completed_user_confirmed",
+    "sha256": "69cc3d5b7c0a17fdca800e92df94f7bfea2e0167d9b9dd57e9a59c4f95d4534f"
   },
-  "human_reviewer": null,
-  "reviewed_at": null,
-  "reviewed_message_ids": [],
-  "completed_checks": [],
-  "planned_checks": [
+  "limitations": [
+    "There are 37 message records in one related-message group, not 37 independent groups.",
+    "Source-label agreement verifies preservation of released labels, not the true spam/ham class or recipient consent.",
+    "The pre-quarantine snapshot referenced by audit.json is currently absent. An independent before/after comparison of the original dev/test records was not performed in this review.",
+    "The current full split SHA-256 matches the original post-review freeze. This binds current dev/test content to that recorded frozen split but does not independently reconstruct the earlier pre-quarantine state.",
+    "The existing verification.json records dev/test-before/after equality; that historical assertion is reported as recorded evidence, not as a newly reproduced comparison.",
+    "Within-review-set grouping was recomputed for these 37 texts only. Full-corpus pre-review grouping was not rerun, and the original approximate grouping is not proof that all semantically related messages have been discovered.",
+    "The 200 pairs are a stratified development sample: 200 distinct messages and groups, 100 source-ham and 100 source-spam. They are not a fresh test set or proof that every generated variant preserves meaning.",
+    "Concerns and uncertain judgments are retained. Source encoding, truncation, identifiers, unfamiliar names, abbreviations, and link-like strings can limit readability or intent preservation.",
+    "The sample JSON retains its historical sampling-time review status. The current human-completion status is recorded in the human addendum and public review index."
+  ],
+  "original_planned_checks": [
     "Inspect all 37 source records and their original labels.",
     "Check the shared-template relationship and the recorded 36 spam / 1 ham counts.",
     "Assess and document the rationale for quarantining the entire group without majority-vote relabelling.",
     "Verify that the quarantine applies only to training and that retained labels, development rows and test rows are unchanged.",
     "Record which missing contextual facts cannot be independently verified."
   ],
-  "unverifiable_context": [
-    "recipient consent",
-    "sender-recipient relationship",
-    "per-record source/collection context"
-  ],
-  "human_notes": [],
-  "interpretation": "No human verification is claimed by this pending addendum. Set completed status only after a named person has performed and documented the stated checks."
+  "review_provenance": {
+    "path": "data/reviews/review_provenance_20261208.json",
+    "sha256": "a62f01373e2dc7bf2171bcfd3b992e3096255037d89eae2eb615ae289dc9e492"
+  },
+  "outcomes_match_existing_records": true,
+  "reasons_confirmed": true,
+  "recorded_basis": "User explicitly confirmed that Jonas Chen personally rechecked all 237 existing records, verdicts and reasons and agreed with them without changes.",
+  "current_manifest": {
+    "path": "data/reviews/label_review.json",
+    "sha256": "a982e3622a28a657262b29901cbadd44fb202a5a39035fab81d2ffa8b720750a"
+  },
+  "current_decisions": {
+    "path": "data/reviews/label_review.csv",
+    "sha256": "b395e39c00b952e379ce3125949f36208bd1bdbde58e351461bf73745cca1aa5"
+  }
 }

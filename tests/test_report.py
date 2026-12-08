@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 
 import pytest
 
@@ -31,6 +32,36 @@ def test_reporting_rejects_changed_original_inputs(tmp_path):
     assert str(original) in verify_protected(manifest)
     original.write_bytes(b"changed artifact")
     with pytest.raises(ValueError, match="Protected original inputs changed"):
+        verify_protected(manifest)
+
+
+@pytest.mark.parametrize("tampered", ["historical_hash", "current_metadata", "git_locator"])
+def test_superseded_review_metadata_checks_history_and_current_bytes(tmp_path, monkeypatch, tampered):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    monkeypatch.chdir(tmp_path)
+    review = Path("review.json")
+    review.write_text('{"reviewer":"original recorded reviewer"}\n')
+    original_hash = digest(review)
+    subprocess.run(["git", "add", "review.json"], check=True)
+    subprocess.run(["git", "-c", "user.name=Review Test", "-c", "user.email=review@example.invalid",
+                    "commit", "-qm", "Record original evidence"], check=True)
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    review.write_text('{"reviewer":"confirmed human reviewer"}\n')
+    spec = {"sha256": original_hash, "git_commit": commit, "current_sha256": digest(review)}
+    manifest = Path("protected.json")
+    manifest.write_text(json.dumps({"review.json": spec}))
+    checked = verify_protected(manifest)["review.json"]
+    assert checked["actual"] == original_hash
+    assert checked["current_actual"] == digest(review)
+    assert checked["source"] == "git_history"
+    if tampered == "historical_hash":
+        spec["sha256"] = "0" * 64
+    elif tampered == "current_metadata":
+        review.write_text("unrecorded replacement\n")
+    else:
+        spec["git_commit"] = "HEAD:other-file"
+    manifest.write_text(json.dumps({"review.json": spec}))
+    with pytest.raises(ValueError, match="Protected original inputs changed|Invalid historical review locator"):
         verify_protected(manifest)
 
 

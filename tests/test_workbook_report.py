@@ -138,6 +138,66 @@ def test_interval_conversions_and_inclusive_zero_status_have_cached_results(evid
     assert _interval_status(0, 1) == _interval_status(-1, 0) == "Includes zero"
 
 
+def test_user_confirmed_dated_review_is_displayed_without_pending_claim(evidence, tmp_path):
+    data = json.loads(evidence.read_text())
+    data["human_review"].update(status="completed_user_confirmed", human_reviewer="Jonas Chen",
+                               reviewed_at="2026-12-08", completion_basis="Explicit user confirmation",
+                               outcomes_match_existing_records=True, reasons_confirmed=True)
+    data["perturbation_review"] = {"sample_size": 200}
+    evidence.write_text(json.dumps(data))
+    output = tmp_path / "dated-review.xlsx"
+    build_workbook(evidence, output)
+    sheets = read_xlsx_snapshot(output)["sheets"]
+    overview = sheets["Overview"]["cells"]
+    assert overview["D21"]["value"] == "completed_user_confirmed"
+    assert overview["D22"]["value"] == 200
+    assert "Jonas Chen / 2026-12-08" in overview["E21"]["value"]
+    assert "agreement with all recorded judgments and reasons" in overview["E21"]["value"]
+    assert not any("Pending:" in str(c["value"]) for c in overview.values())
+    protocol = sheets["Protocol"]["cells"]
+    assert protocol["C11"]["value"] == "Jonas Chen"
+    assert protocol["C12"]["value"] == "2026-12-08"
+    assert protocol["C13"]["value"] == 200
+    assert "every recorded judgment and item-level reason" in protocol["D10"]["value"]
+
+
+def test_historical_and_current_hash_locators_are_separate_and_assistance_is_declared(evidence, tmp_path):
+    data = json.loads(evidence.read_text())
+    path, commit = "data/reviews/label_review.json", "9edc7bef7f7a36326c85be51344f864231cda06d"
+    old_hash, current_expected, current_actual = "a" * 64, "b" * 64, "c" * 64
+    data["protected_originals"][path] = {"source": "git_history", "git_commit": commit,
+                                         "expected": old_hash, "actual": old_hash,
+                                         "current_expected": current_expected, "current_actual": current_actual}
+    data["ai_assistance"] = {
+        "scope": "Organizing and summarizing statistical data and drafting the data report.",
+        "human_verification": "Jonas Chen personally reviewed all 37 quarantined records and 200 paired texts; agreed with existing judgments and reasons on 2026-12-08."}
+    evidence.write_text(json.dumps(data))
+    output = tmp_path / "historical-sources.xlsx"
+    build_workbook(evidence, output)
+    sheets = read_xlsx_snapshot(output)["sheets"]
+    sources = sheets["Sources"]["cells"]
+    locator_rows = {cell["value"]: int(address[1:]) for address, cell in sources.items() if address.startswith("B")}
+    historic = locator_rows[f"git:{commit}:{path}"]
+    current = locator_rows[path]
+    assert historic != current
+    assert sources[f"C{historic}"]["value"] == old_hash
+    assert sources[f"D{historic}"]["value"] == "MATCH"
+    assert sources[f"C{current}"]["value"] == current_actual
+    assert sources[f"D{current}"]["value"] == "MISMATCH"
+    assert current_expected in sources[f"E{current}"]["value"]
+    protocol = sheets["Protocol"]["cells"]
+    assistance_rows = [int(address[1:]) for address, cell in protocol.items()
+                       if address.startswith("A") and cell["value"] == "AI assistance"]
+    assert len(assistance_rows) == 2
+    values = {protocol[f"B{row}"]["value"]: protocol[f"C{row}"]["value"] for row in assistance_rows}
+    assert values == {"Scope": data["ai_assistance"]["scope"],
+                      "Human verification": data["ai_assistance"]["human_verification"]}
+    alias_row = next(int(address[1:]) for address, cell in protocol.items()
+                     if address.startswith("B") and cell["value"] == "Alias interpretation")
+    assert min(assistance_rows) > alias_row
+    assert protocol["B8"]["value"] == "Tests passed" and protocol["C8"]["value"] == 161
+
+
 def _make_reference(path):
     book = xlsxwriter.Workbook(str(path))
     data = book.add_worksheet("Case Data")

@@ -156,7 +156,13 @@ models and experiment implementation remain unchanged.
 The latest Excel report is
 [NLP_Revision_Report_20261207.xlsx](NLP_Revision_Report_20261207.xlsx).
 Workbook generation uses the optional dependencies in `requirements-report.txt`;
-the recorded human-review addendum remains pending until actual human checks.
+dated verification records identify Jonas Chen and 2026-12-08, with human
+completion and agreement with all recorded judgments and reasons recorded from
+the user's explicit confirmation. See [review.md](review.md)
+for the 37-record quarantine check and 200 original/perturbed pairs.
+The complete local judgments and reasons use one source file,
+`reports/review_20261208/review_records.json`; redundant annotation inputs and
+sample slices have been retired.
 
 ## Cloudflare deployment
 

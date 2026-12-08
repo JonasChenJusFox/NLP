@@ -274,6 +274,15 @@ two supported candidates. The extra stage changed 3 clean development
 messages. These event counts overlap and must not be read as unique-message
 counts. Predefined evidence thresholds were retained after this inspection.
 
+A separate dated verification package now covers 37 quarantined training
+records and 200 development original/perturbed pairs, including 100 OCR-subtype
+pairs. It records Jonas Chen and 2026-12-08, with human completion based on the
+user's explicit confirmation. The reviewer also confirmed agreement with all
+existing judgments and item-level reasons. These findings preserve concerns
+and uncertainty about names, destinations, commands and incomplete source
+messages. This later audit does not change the frozen models, labels, rules or
+reported classification metrics. See [the dated review audit](../review.md).
+
 The compact [result summary](ocr-extension-results.json) retains full and
 matched aggregate metrics, subtype full metrics, correction denominators,
 class/subtype coverage, development category counts and provenance hashes.

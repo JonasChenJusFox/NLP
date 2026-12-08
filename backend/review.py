@@ -9,7 +9,9 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
 import tempfile
 
 import pandas as pd
@@ -19,6 +21,7 @@ from backend.prepare import validate_splits
 
 
 SNAPSHOT_ROOT = Path("artifacts/data_snapshots")
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DECISION_FIELDS = {"message_id", "group_id", "original_label", "decision",
                    "reason_code", "review_note", "reviewer"}
 BASELINE_FILES = ("splits.csv", "audit.json", "row_disposition.csv", "groups.csv",
@@ -43,6 +46,92 @@ def csv_bytes(frame):
 def read_frame(payload):
     return pd.read_csv(io.StringIO(payload.decode("utf-8-sig")), dtype=str,
                        keep_default_na=False, engine="python")
+
+
+def historical_review_payloads(supersedes, decisions_path, manifest_path):
+    """Read exactly identified historical Git blobs without materializing files."""
+    required = {"git_commit", "decisions_path", "manifest_path", "decisions_sha256", "manifest_sha256"}
+    if not isinstance(supersedes, dict) or set(supersedes) != required:
+        raise ValueError("Metadata supersession needs exactly the historical commit, paths and hashes.")
+    commit = supersedes["git_commit"]
+    if not isinstance(commit, str) or re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", commit) is None:
+        raise ValueError("Metadata supersession requires a full hexadecimal Git commit ID.")
+    repository = REPOSITORY_ROOT.resolve()
+    for key, current_path in (("decisions_path", decisions_path), ("manifest_path", manifest_path)):
+        value = supersedes[key]
+        if not isinstance(value, str) or not value or PurePosixPath(value).is_absolute() or any(part in {".", ".."} for part in value.split("/")):
+            raise ValueError("Historical review paths must be explicit repository-relative file paths.")
+        try:
+            expected = Path(current_path).resolve().relative_to(repository).as_posix()
+        except ValueError as error:
+            raise ValueError("Metadata supersession input files must belong to the repository.") from error
+        if value != expected:
+            raise ValueError("Historical review paths must match the current review input paths.")
+    for key in ("decisions_sha256", "manifest_sha256"):
+        if not isinstance(supersedes[key], str) or re.fullmatch(r"[0-9a-f]{64}", supersedes[key]) is None:
+            raise ValueError("Historical review hashes must be complete SHA-256 values.")
+
+    def git(*arguments):
+        try:
+            return subprocess.run(["git", "--no-replace-objects", "-C", str(repository), *arguments],
+                                  check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise ValueError("Cannot verify metadata supersession against the local Git history.") from error
+
+    if git("cat-file", "-t", commit).strip() != b"commit":
+        raise ValueError("Historical review reference must identify a Git commit object.")
+    git("merge-base", "--is-ancestor", commit, "HEAD")
+    decisions = git("cat-file", "blob", commit + ":" + supersedes["decisions_path"])
+    manifest = git("cat-file", "blob", commit + ":" + supersedes["manifest_path"])
+    if (sha256(decisions) != supersedes["decisions_sha256"]
+            or sha256(manifest) != supersedes["manifest_sha256"]):
+        raise ValueError("Historical Git review blobs do not match the supersession hashes.")
+    return decisions, manifest
+
+
+def confirmed_metadata_supersession(manifest, decisions_payload, decisions_path, manifest_path,
+                                   prior, audit, split_hash):
+    """Accept a dated human adoption of identical decisions on an existing split.
+
+    This returns the historical audit unchanged.  It does not re-date or rewrite
+    the frozen audit, verification records, data, labels or decision reasons.
+    A newly prepared baseline follows the ordinary review path instead.
+    """
+    basis = manifest.get("recorded_basis", "")
+    if (manifest.get("reviewer") != "Jonas Chen" or manifest.get("reviewed_at") != "2026-12-08"
+            or manifest.get("status") != "completed_user_confirmed"
+            or manifest.get("outcomes_match_existing_records") is not True
+            or manifest.get("reasons_confirmed") is not True
+            or not isinstance(basis, str) or not all(token in basis.casefold() for token in ("user", "confirm", "237", "reason"))
+            or not any(token in basis.casefold() for token in ("verdict", "judg"))):
+        raise ValueError("Metadata supersession requires the dated user-confirmed adoption of all 237 verdicts and reasons.")
+    if (prior.get("output_splits_sha256") != split_hash or audit.get("splits_sha256") != split_hash
+            or prior.get("input_splits_sha256") != manifest.get("input_splits_sha256")):
+        raise ValueError("Metadata supersession must preserve the historical input and complete reviewed output split.")
+    supersedes = manifest["supersedes"]
+    old_decisions_payload, old_manifest_payload = historical_review_payloads(supersedes, decisions_path, manifest_path)
+    if (supersedes["decisions_sha256"] != prior.get("decisions_sha256")
+            or supersedes["manifest_sha256"] != prior.get("manifest_sha256")):
+        raise ValueError("Metadata supersession does not identify the review recorded in the frozen audit.")
+    old_manifest = json.loads(old_manifest_payload.decode("utf-8"))
+    if (old_manifest.get("decisions_sha256") != sha256(old_decisions_payload)
+            or old_manifest.get("input_splits_sha256") != prior.get("input_splits_sha256")
+            or old_manifest.get("reviewer") != prior.get("reviewer")
+            or old_manifest.get("policy") != prior.get("policy")):
+        raise ValueError("Historical review manifest does not match the frozen audit.")
+    old_metadata = {"reviewer", "decisions_sha256", "independent_second_review", "user_annotation_id"}
+    current_metadata = old_metadata | {"reviewed_at", "status", "outcomes_match_existing_records", "reasons_confirmed",
+                                       "recorded_basis", "supersedes"}
+    if ({key: value for key, value in old_manifest.items() if key not in old_metadata}
+            != {key: value for key, value in manifest.items() if key not in current_metadata}):
+        raise ValueError("Metadata supersession changed an original scientific manifest field.")
+    old_decisions, decisions = read_frame(old_decisions_payload), read_frame(decisions_payload)
+    if (list(old_decisions.columns) != list(decisions.columns)
+            or not DECISION_FIELDS.issubset(decisions.columns) or decisions.empty
+            or not old_decisions.reviewer.eq(str(old_manifest["reviewer"])).all()
+            or not decisions.reviewer.eq(str(manifest["reviewer"])).all()
+            or not decisions.drop(columns="reviewer").equals(old_decisions.drop(columns="reviewer"))):
+        raise ValueError("Metadata supersession must preserve every decision column and row except reviewer.")
 
 
 def atomic_write(path, payload):
@@ -144,6 +233,12 @@ def apply_review(input_dir="data/processed", decisions_path="data/reviews/label_
                        and prior.get("output_splits_sha256") == split_hash
                        and audit.get("splits_sha256") == split_hash)
         if same_review and input_dir.resolve() == output.resolve():
+            return audit
+        if "supersedes" in manifest and input_dir.resolve() == output.resolve():
+            confirmed_metadata_supersession(manifest, decisions_payload, decisions_path, manifest_path,
+                                           prior, audit, split_hash)
+            # The human confirmation is a current metadata record. Historical
+            # audit and verification bytes remain bound to the original freeze.
             return audit
         raise ValueError("Input already has a review; use its baseline snapshot for a new review.")
     if manifest["input_splits_sha256"] != split_hash:

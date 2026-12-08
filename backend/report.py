@@ -10,6 +10,8 @@ import csv
 import hashlib
 import json
 import math
+import re
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -87,8 +89,24 @@ def interval_table(rows, scope="matched"):
 
 def verify_protected(path):
     expected = json.loads(Path(path).read_text())
-    checks = {name: {"expected": value, "actual": digest(name)} for name, value in expected.items()}
-    changed = [name for name, values in checks.items() if values["expected"] != values["actual"]]
+    checks = {}
+    for name, value in expected.items():
+        if isinstance(value, str):
+            checks[name] = {"expected": value, "actual": digest(name)}
+            continue
+        commit = value.get("git_commit", "")
+        relative = Path(name)
+        if (not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit)
+                or relative.is_absolute() or ".." in relative.parts or ":" in name):
+            raise ValueError("Invalid historical review locator: " + name)
+        original = subprocess.run(["git", "show", f"{commit}:{name}"], check=True,
+                                  capture_output=True).stdout
+        checks[name] = {"expected": value["sha256"], "actual": hashlib.sha256(original).hexdigest(),
+                        "source": "git_history", "git_commit": commit,
+                        "current_expected": value["current_sha256"], "current_actual": digest(name),
+                        "metadata_updated": True}
+    changed = [name for name, values in checks.items() if values["expected"] != values["actual"]
+               or values.get("current_expected") != values.get("current_actual")]
     if changed:
         raise ValueError("Protected original inputs changed: " + ", ".join(changed))
     return checks
@@ -170,9 +188,13 @@ def generate(revision_root, *, ocr_root="reports/ocr_extension", output="docs/re
     validation = json.loads(validation_path.read_text()) if validation_path.exists() else {"status": "not_recorded"}
     human_path = Path("data/reviews/human_review_addendum.json")
     human = json.loads(human_path.read_text())
+    pair_review_path = Path("data/reviews/perturbation_review_20261208.json")
+    pair_review = json.loads(pair_review_path.read_text()) if pair_review_path.exists() else None
     protection_path = Path(protected_manifest) if protected_manifest else root / "protected-inputs.json"
     protected = verify_protected(protection_path) if protected_manifest or protection_path.exists() else {}
-    protection_statement = ("Protected original files: %s; all SHA-256 hashes match the pre-run snapshot. " % len(protected) if protected else
+    archived_reviews = sum(r.get("source") == "git_history" for r in protected.values())
+    protection_statement = (f"Protected original evidence: {len(protected) - archived_reviews} unchanged workspace files and {archived_reviews} original review records verified against pinned Git history. Updated review metadata is verified separately against its recorded current SHA-256 values. " if archived_reviews else
+                            "Protected original files: %s; all SHA-256 hashes match the pre-run snapshot. " % len(protected) if protected else
                             "No pre-run protection snapshot was supplied. The analysis manifests were verified, but the complete inventory of protected original files was not checked separately. ")
     harm = read_csv("reports/dev/normalization_harm_review.csv")
     harm_summary = {"events": len(harm), "unique_messages": len({r["message_id"] for r in harm}),
@@ -196,10 +218,17 @@ def generate(revision_root, *, ocr_root="reports/ocr_extension", output="docs/re
                        "limitations": "Conditional on fixed fitted models, split, and synthetic noise; not multi-seed or real OCR evidence."},
         "sources": {name: {"path": str(path), "sha256": digest(path)} for name, path in sources.items()},
         "protected_originals": protected, "human_review": human,
+        "perturbation_review": pair_review,
         "original_harm": harm_summary, "validation": validation,
         "analysis_manifests": analyses, **data,
     }
     summary["sources"]["human_review"] = {"path": str(human_path), "sha256": digest(human_path)}
+    if pair_review is not None:
+        summary["sources"]["perturbation_review"] = {"path": str(pair_review_path), "sha256": digest(pair_review_path)}
+    review_provenance_path = Path("data/reviews/review_provenance_20261208.json")
+    if review_provenance_path.exists():
+        summary["sources"]["review_provenance"] = {"path": str(review_provenance_path),
+                                                   "sha256": digest(review_provenance_path)}
     fair_rows = [r for r in data["fair_metrics"] if
                  (r["change_type"] == "clean" and r["scope"] == "full") or
                  (r["change_type"] != "clean" and r["scope"] == "matched" and r["text_version"] == "modified")]
@@ -258,11 +287,41 @@ def generate(revision_root, *, ocr_root="reports/ocr_extension", output="docs/re
     exact_help = pick(joint, recovery_status="exact_recovery", transition="wrong_to_correct")["n_events"]
     added_files = ["configs/revision/fair_comparison.json", "configs/revision/fair_contrasts.json",
                    "backend/fair_comparison.py", "backend/bootstrap.py", "backend/recovery_analysis.py",
-                   "backend/report.py", "backend/workbook_report.py", "requirements-report.txt",
+                   "backend/report.py", "backend/workbook_report.py", "backend/review_audit.py", "requirements-report.txt",
                    "data/reviews/human_review_addendum.json", "tests/test_fair_comparison.py",
                    "tests/test_bootstrap.py", "tests/test_recovery_analysis.py", "tests/test_report.py",
-                   "tests/test_workbook_report.py"]
+                   "tests/test_workbook_report.py", "tests/test_review_audit.py"]
     status = human.get("status", "pending")
+    reviewer = human.get("human_reviewer") or human.get("assigned_human_reviewer") or "Not recorded"
+    review_date = human.get("reviewed_at") or human.get("requested_review_date") or "Not recorded"
+    completed = status in {"completed", "completed_user_confirmed"}
+    human_note = (f"Reviewer: {reviewer}; date: {review_date}; completion was explicitly confirmed by the user."
+                  if completed else "No completed human verification is claimed; the record remains pending.")
+    if completed and human.get("outcomes_match_existing_records") and human.get("reasons_confirmed"):
+        human_note += " The reviewer confirmed agreement with all recorded judgments and their item-level reasons."
+    pair_count = pair_review.get("sample_size", 0) if pair_review else 0
+    summary["ai_assistance"] = {
+        "scope": "Organizing and summarizing statistical data and drafting the data report.",
+        "statistical_provenance": "Numerical results were generated by reproducible analysis scripts from saved experiment outputs.",
+        "human_verification": (
+            f"{reviewer} reviewed all {human.get('target_record_count', 37)} quarantined records and "
+            f"{pair_count} original/perturbed development pairs on {review_date}, confirming agreement "
+            "with the recorded judgments and item-level reasons."
+            if completed and human.get("outcomes_match_existing_records") and human.get("reasons_confirmed")
+            else "Human verification follows the scope and completion status of the dated review records."
+        ),
+    }
+    ai_note = ("AI assistance included " + summary["ai_assistance"]["scope"].lower() + " "
+               + summary["ai_assistance"]["statistical_provenance"])
+    pair_note = (f"A separate dated audit covers {pair_count} original/perturbed pairs from development, "
+                 "with one distinct source message and related-message group per pair. "
+                 "See `review.md`, `Review_Audit_20261208.xlsx`, and the archived per-item records."
+                 if pair_review else "The separate 200-pair verification audit has not yet been recorded.")
+    pair_findings = (table(["Review criterion", "Pass", "Concern", "Uncertain"],
+                           [[key.replace("_", " ").title(), counts["pass"], counts["concern"], counts["uncertain"]]
+                            for key, counts in pair_review["outcome_counts"].items()]) if pair_review else "")
+    review_source_note = (f"Human confirmation, record mappings and source checksums are retained in `{review_provenance_path}`."
+                          if review_provenance_path.exists() else "")
     report = f"""# Revision in Response to TA Feedback: Code Updates and Experimental Report
 
 This report is generated by `python -m backend.report` from saved predictions, statistical results, and audit records.
@@ -275,7 +334,8 @@ Run directory: `{root}`. Generated at (UTC): {summary['generated_at_utc']}.
 - Statistical evaluation: {resamples:,} paired bootstrap repetitions, with related-message groups as the primary sampling unit and individual messages as a sensitivity analysis.
 - Recovery diagnostics: distinguish exact recovery followed by an incorrect classification from a correction-induced correct→wrong transition under a fixed model. Report event, distinct-message, and distinct-group counts.
 - Report generation: this report, the machine-readable summary, and the manuscript-revision prompt in the repository root are generated from actual outputs.
-- Human-review addendum: the current status is `{status}`. No reviewer identity is filled in automatically, and no completed human label verification is claimed.
+- Dated verification record: status `{status}`. {human_note}
+- Review-record cleanup: one complete 237-item source replaces separate annotation inputs and duplicate sample slices. Current quarantine decision files retain the same scientific decisions with dated human confirmation; their original versions remain verifiable in pinned Git history.
 - Optional OCR demo: missing, incompatible, empty, or malformed OCR artifacts leave the original four-system API available. Regression checks cover empty and truncated serialized artifacts; OCR requests return a clear unavailable response when the optional model cannot load.
 
 Added code and configuration: {', '.join('`' + p + '`' for p in added_files)}.
@@ -329,11 +389,19 @@ The OCR joint cross-tabulation is available in `{root}/analysis/recovery/recover
 
 In the aggregate OCR condition, the {exact_harm + exact_still_wrong} events with exact recovery followed by an incorrect classification comprise {exact_harm} newly introduced error and {exact_still_wrong} cases that were already incorrect. Among the exact recoveries, the additional OCR stage also changes {exact_help} predictions from wrong to correct. It would be incorrect to attribute all {exact_harm + exact_still_wrong} events to correction-induced harm.
 
-## 5. AI-Assisted and Human Review
+## 5. AI Assistance and Human Verification
 
-The original mixed-label training group contains 37 messages: 36 labelled spam and one labelled ham. The recorded AI review identified the shared template and missing context and recommended quarantining the complete group. A second AI check does not constitute human review.
-Automated checks verify whole-group quarantine, preservation of source labels, training-only removal, and unchanged development/test partitions. The addendum status is `{status}`; human verification is recorded only after it has actually been completed.
-Recipient consent, sender-recipient relationships, and per-record collection context remain unverified. The review cannot be described as confirmation of the true spam/ham labels.
+{ai_note}
+
+The quarantine audit covers all 37 messages in group `921353ecb6fb06ecd438`, including the 36 released spam labels and one released ham label. {human_note} Record status: `{status}`.
+
+The source text, released labels, message identifiers, disposition records, and current whole-group exclusion are checked against the available files. The current complete split matches the original post-review freeze. The pre-review snapshot is unavailable in this checkout, so the historical before/after identity of development and test rows was not independently reconstructed in this audit.
+
+{pair_note}
+
+{pair_findings}
+
+Review findings describe the recorded sample and are not an estimate for all generated variants. Uncertain or concerning cases remain in the audit rather than being replaced. Recipient consent, sender-recipient relationships, and per-record collection context remain unavailable; the review does not independently establish the true spam/ham labels.
 
 ## 6. Validation and Provenance
 
@@ -344,6 +412,7 @@ Validation record: `{validation_path}`.
 ```
 
 {protection_statement}The summary retains SHA-256 hashes for all statistical inputs, together with the model provenance and experimental protocol.
+{review_source_note}
 Confusion counts from the restored original per-message predictions must match the historical results exactly. The experiment runner's verification records are saved in the run directory.
 
 ## 7. Reproduction and Deliverables
@@ -356,6 +425,8 @@ Confusion counts from the restored original per-message predictions must match t
 - Appendix B repository documentation: `docs/reproducibility.md`. Appendix C technical documentation: `docs/ocr-extension.md`.
 - Manuscript-revision prompt: `paper.md` in the repository root.
 - Latest Excel report: [NLP_Revision_Report_20261207.xlsx](NLP_Revision_Report_20261207.xlsx), containing the original 12 illustrative cases and the new statistical evidence.
+- Dated verification audit: [review.md](review.md) and [Review_Audit_20261208.xlsx](Review_Audit_20261208.xlsx), including the 37-record and 200-pair scopes, reviewer, date, checks, and retained concerns.
+- Complete local review source: `reports/review_20261208/review_records.json`; the public index excludes full message text. The fixed 200-pair sample and sampling manifest remain separate reproducibility inputs.
 - Excel regeneration: install `requirements-report.txt`, then run `python -m backend.workbook_report --source docs/revision-results.json --output new_report.xlsx --reference '/Users/jonaschen/Desktop/SMS_Spam_Robustness_OCR_Report.xlsx'`. The reference workbook is used only to preserve the existing cases; the original file is not modified.
 
 These intervals are conditional on the fitted models, fixed split, and synthetic-noise rules. They do not cover variation across training seeds, data splits, or real OCR distributions.
@@ -375,6 +446,7 @@ Read these authoritative inputs before drafting:
 3. The original frozen study and `docs/ocr-extension.md` / `docs/ocr-extension-results.json`.
 4. `data/reviews/label_review.json` and `data/reviews/human_review_addendum.json`.
 5. The latest Excel report linked in `report.md`, if available. Numeric JSON/CSV sources govern if a presentation differs.
+6. The dated verification record `review.md` and `data/reviews/perturbation_review_20261208.json`, when present, including their actual scope, findings and unresolved cases. Report the documented human confirmation of agreement with the existing judgments and item-level reasons within that scope.
 
 Lead with the scientific finding: correct text restoration can still turn a correct prediction into an incorrect one, and a large increase in span recovery need not produce a comparable increase in spam-classification F1. Put this in the first two sentences of a single-paragraph abstract of approximately 150–200 words. The aggregate synthetic OCR-like recovery gain is {percent(gain, 3)} percentage points and the F1 gain is {percent(f1_gain, 3)} percentage points; use their paired confidence intervals from the supplied results. Do not describe a confidence interval crossing zero as proof of equivalence or no effect.
 
@@ -400,15 +472,15 @@ Retain the original Section 7.2 result precisely: 38 development message-conditi
 
 In aggregate OCR test evidence, {exact_harm + exact_still_wrong} exact recoveries end in a wrong prediction: {exact_harm} correct-to-wrong and {exact_still_wrong} already-wrong cases. There are also {exact_help} wrong-to-correct cases. Do not attribute all {exact_harm + exact_still_wrong} errors to correction. Use the saved joint tables, preserving their condition and label scope.
 
-Add a short transparent AI-review paragraph: AI identified the mixed-label template group and missing context and recommended quarantining all 37 training messages without relabelling; code enforced whole-group/train-only removal and unchanged dev/test. The current human-review addendum status is `{status}`. If it is still pending when you edit, state that independent human semantic verification has not been recorded; do not invent a reviewer, completion date, consensus, recipient consent, or verified ground truth. User delegation and a second AI review do not count as human verification. If a human later completes the addendum, describe only the documented scope. Keep the 36-spam/1-ham source labels distinct from true labels.
-
 Move Appendices B and C to the repository documentation and replace them with concise links. Use a fixed commit permalink only after that commit actually exists; otherwise use the repository-relative paths and flag the final link for the author. The implemented `python -m backend.report` is the report-generation entry point. Distinguish public aggregate evidence from ignored local models and raw per-message audit files, and provide runnable reproduction commands rather than implying those artifacts ship in a clean checkout.
+
+Include a brief division-of-work statement: AI assistance included organizing and summarizing statistical data and drafting the data report. Numerical results were generated by reproducible scripts from saved experiment outputs. Describe human verification using the dated records, including the documented review scope and confirmation of the existing judgments and item-level reasons.
 
 Perform a full language pass: shorten sentences, eliminate redundant descriptions and capitalized generic terms, use consistent terms for normalization/restoration/recovery, and keep the abstract to one paragraph. Avoid claiming novelty for established normalization methods. Retain the grouped MinHash splitting discipline and its approximation limitation.
 
-State all material limits: one split and seed; uncertainty conditional on frozen models/split/noise; reuse of the previously evaluated project test set for supplementary and OCR results; synthetic text noise rather than real OCR outputs; missing recipient/source context. Do not call new supplementary runs a fresh independent blind test. Do not add augmentation, external-dataset, real-OCR, equivalence, multi-seed, or human-annotation results that were not run.
+State all material limits: one split and seed; uncertainty conditional on frozen models/split/noise; reuse of the previously evaluated project test set for supplementary and OCR results; synthetic text noise rather than real OCR outputs; missing recipient/source context. Do not call new supplementary runs a fresh independent blind test. Do not add augmentation, external-dataset, real-OCR, equivalence, multi-seed, or additional human-annotation studies that were not run.
 
-Deliver the revised manuscript, a concise response mapping each of the TA's four points plus AI-review transparency to concrete changes, and a table-number/figure-number consistency check. Verify every number against the machine-readable sources. Where evidence remains pending, explicitly retain the limitation rather than filling it in.
+Deliver the revised manuscript, a concise response mapping each of the TA's four points and the AI/human division-of-work request to concrete changes, and a table-number/figure-number consistency check. Verify every number against the machine-readable sources. Use the dated verification records only within their documented scope; retain unresolved cases and material evidence limitations.
 """
     out = Path(output)
     out.parent.mkdir(parents=True, exist_ok=True)

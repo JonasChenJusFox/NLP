@@ -1,0 +1,1696 @@
+{
+  "schema_version": "review_confirmation_v1",
+  "record_type": "human_confirmation_and_adoption",
+  "reviewer": "Jonas Chen",
+  "review_date": "2026-12-08",
+  "status": "completed_user_confirmed",
+  "outcomes_match_existing_records": true,
+  "reasons_confirmed": true,
+  "recorded_basis": "User explicitly confirmed that Jonas Chen personally rechecked all 237 existing records, verdicts and reasons and agreed with them without changes.",
+  "human_review": {
+    "reviewer": "Jonas Chen",
+    "reviewed_at": "2026-12-08",
+    "status": "completed_user_confirmed",
+    "completion_basis": "User explicitly confirmed completed human review in this conversation"
+  },
+  "annotation_records": 237,
+  "quarantine_records": 37,
+  "perturbation_pairs": 200,
+  "confirmation_scope": "All 37 quarantine records and all 200 development-pair records, including their existing verdicts and recorded reasons.",
+  "existing_verdicts_and_reasons_retained": true,
+  "sources": {
+    "review_records": {
+      "path": "reports/review_20261208/review_records.json",
+      "sha256": "70e157ccf6df734d40d44f7979a7373d62e91b41486d18b8fa7bf773ea476f01"
+    },
+    "fixed_sample": {
+      "path": "reports/review_20261208/perturbation_sample.json",
+      "sha256": "cc4f86860fb7eea5bf96661187ff8b5561e171a3d3b47b240db441d089ebe51c"
+    },
+    "sample_manifest": {
+      "path": "reports/review_20261208/sample_manifest.json",
+      "sha256": "bc89346b60ec1264bb73baf92fb8a41f10df07bf16f8c78d76fb306ce2b81ef9"
+    }
+  },
+  "records": [
+    {
+      "annotation_record_id": "Q001",
+      "message_id": "921353ecb6fb06ecd438",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "921353ecb6fb06ecd438"
+    },
+    {
+      "annotation_record_id": "Q002",
+      "message_id": "89fa8866833c90e69a4d",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "89fa8866833c90e69a4d"
+    },
+    {
+      "annotation_record_id": "Q003",
+      "message_id": "0eeefeaf35b8ec4a0363",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "0eeefeaf35b8ec4a0363"
+    },
+    {
+      "annotation_record_id": "Q004",
+      "message_id": "f2ddf11bce708caf71c5",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "f2ddf11bce708caf71c5"
+    },
+    {
+      "annotation_record_id": "Q005",
+      "message_id": "fde9404b46d1a170b61c",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "fde9404b46d1a170b61c"
+    },
+    {
+      "annotation_record_id": "Q006",
+      "message_id": "291af2db08eab4f1b77e",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "291af2db08eab4f1b77e"
+    },
+    {
+      "annotation_record_id": "Q007",
+      "message_id": "c298d9f653dac66f5c84",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "c298d9f653dac66f5c84"
+    },
+    {
+      "annotation_record_id": "Q008",
+      "message_id": "934e1063ec6294ad0854",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "934e1063ec6294ad0854"
+    },
+    {
+      "annotation_record_id": "Q009",
+      "message_id": "6803c22f6b1bae40317a",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "6803c22f6b1bae40317a"
+    },
+    {
+      "annotation_record_id": "Q010",
+      "message_id": "e1645e47df44d8d26652",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "e1645e47df44d8d26652"
+    },
+    {
+      "annotation_record_id": "Q011",
+      "message_id": "599f0998e11c7fabfa48",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "599f0998e11c7fabfa48"
+    },
+    {
+      "annotation_record_id": "Q012",
+      "message_id": "b84339b8316af36db828",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "b84339b8316af36db828"
+    },
+    {
+      "annotation_record_id": "Q013",
+      "message_id": "c0a698f03e3399a953ca",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "c0a698f03e3399a953ca"
+    },
+    {
+      "annotation_record_id": "Q014",
+      "message_id": "2650467e38f1d7b10597",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "2650467e38f1d7b10597"
+    },
+    {
+      "annotation_record_id": "Q015",
+      "message_id": "2a233420dda84bbadda8",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "2a233420dda84bbadda8"
+    },
+    {
+      "annotation_record_id": "Q016",
+      "message_id": "13dc1ff953da76b357e8",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "13dc1ff953da76b357e8"
+    },
+    {
+      "annotation_record_id": "Q017",
+      "message_id": "6f3aeae961ca45a1f1a9",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "6f3aeae961ca45a1f1a9"
+    },
+    {
+      "annotation_record_id": "Q018",
+      "message_id": "a065e49246459a47abd3",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "a065e49246459a47abd3"
+    },
+    {
+      "annotation_record_id": "Q019",
+      "message_id": "a48a87253e21f00af92e",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "a48a87253e21f00af92e"
+    },
+    {
+      "annotation_record_id": "Q020",
+      "message_id": "5b069207fdb92ea69043",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "5b069207fdb92ea69043"
+    },
+    {
+      "annotation_record_id": "Q021",
+      "message_id": "c1b4d5e4992a27575db0",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "c1b4d5e4992a27575db0"
+    },
+    {
+      "annotation_record_id": "Q022",
+      "message_id": "b83280b4c1ec2a1f8069",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "b83280b4c1ec2a1f8069"
+    },
+    {
+      "annotation_record_id": "Q023",
+      "message_id": "fd43f924d5a21f911c49",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "fd43f924d5a21f911c49"
+    },
+    {
+      "annotation_record_id": "Q024",
+      "message_id": "81a67f892fc36aa17d66",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "81a67f892fc36aa17d66"
+    },
+    {
+      "annotation_record_id": "Q025",
+      "message_id": "7fcdbb8610ba4d3427f6",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "7fcdbb8610ba4d3427f6"
+    },
+    {
+      "annotation_record_id": "Q026",
+      "message_id": "9e2c86557b3f76e724fd",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "9e2c86557b3f76e724fd"
+    },
+    {
+      "annotation_record_id": "Q027",
+      "message_id": "ef413d9f8612236a1a14",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "ef413d9f8612236a1a14"
+    },
+    {
+      "annotation_record_id": "Q028",
+      "message_id": "bfb2d762c80ed2e6a630",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "bfb2d762c80ed2e6a630"
+    },
+    {
+      "annotation_record_id": "Q029",
+      "message_id": "3e167f6918796a4e7851",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "3e167f6918796a4e7851"
+    },
+    {
+      "annotation_record_id": "Q030",
+      "message_id": "97344cebd61fb7468f22",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "97344cebd61fb7468f22"
+    },
+    {
+      "annotation_record_id": "Q031",
+      "message_id": "ed086fc6a594b717ae2a",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "ed086fc6a594b717ae2a"
+    },
+    {
+      "annotation_record_id": "Q032",
+      "message_id": "53aa1d26189892469dde",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "53aa1d26189892469dde"
+    },
+    {
+      "annotation_record_id": "Q033",
+      "message_id": "4c78ef95ff1c9044236f",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "4c78ef95ff1c9044236f"
+    },
+    {
+      "annotation_record_id": "Q034",
+      "message_id": "386805b67b4b70a0c00d",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "386805b67b4b70a0c00d"
+    },
+    {
+      "annotation_record_id": "Q035",
+      "message_id": "1445d32bf7b7cb242a2e",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "1445d32bf7b7cb242a2e"
+    },
+    {
+      "annotation_record_id": "Q036",
+      "message_id": "b9ceaba3643a39a2f32a",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "b9ceaba3643a39a2f32a"
+    },
+    {
+      "annotation_record_id": "Q037",
+      "message_id": "b7954198fa1a32ade661",
+      "source": "review_records",
+      "section": "quarantine.records",
+      "source_entry_key": "b7954198fa1a32ade661"
+    },
+    {
+      "annotation_record_id": "P001",
+      "message_id": "0e0e1910f492f18af2e9",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P001"
+    },
+    {
+      "annotation_record_id": "P002",
+      "message_id": "00576f567a0096d4dd9f",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P002"
+    },
+    {
+      "annotation_record_id": "P003",
+      "message_id": "78272ff813da661a1291",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P003"
+    },
+    {
+      "annotation_record_id": "P004",
+      "message_id": "e3bd2fc44ef3b0e9c628",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P004"
+    },
+    {
+      "annotation_record_id": "P005",
+      "message_id": "b02b4750e17ecb9a766d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P005"
+    },
+    {
+      "annotation_record_id": "P006",
+      "message_id": "727c6a0d78cb81a939ef",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P006"
+    },
+    {
+      "annotation_record_id": "P007",
+      "message_id": "a07dec725d229120ef3c",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P007"
+    },
+    {
+      "annotation_record_id": "P008",
+      "message_id": "18bf4ed8649fbfaed1f0",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P008"
+    },
+    {
+      "annotation_record_id": "P009",
+      "message_id": "255ff787a64889aa120e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P009"
+    },
+    {
+      "annotation_record_id": "P010",
+      "message_id": "e239d195d3fa8b6be4c4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P010"
+    },
+    {
+      "annotation_record_id": "P011",
+      "message_id": "b23a91836431d7e8e386",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P011"
+    },
+    {
+      "annotation_record_id": "P012",
+      "message_id": "a2c07cb6d0862cbd125b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P012"
+    },
+    {
+      "annotation_record_id": "P013",
+      "message_id": "c1ab8559cfd2e4a9d238",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P013"
+    },
+    {
+      "annotation_record_id": "P014",
+      "message_id": "d21eee047c0810d81c90",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P014"
+    },
+    {
+      "annotation_record_id": "P015",
+      "message_id": "96ca824c86b867287cc1",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P015"
+    },
+    {
+      "annotation_record_id": "P016",
+      "message_id": "f685ce9f25e6a05ffd7d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P016"
+    },
+    {
+      "annotation_record_id": "P017",
+      "message_id": "cf568fae125da68ca983",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P017"
+    },
+    {
+      "annotation_record_id": "P018",
+      "message_id": "70365bb8aa939bf5221e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P018"
+    },
+    {
+      "annotation_record_id": "P019",
+      "message_id": "da61a3072da45901faba",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P019"
+    },
+    {
+      "annotation_record_id": "P020",
+      "message_id": "270f4719f560d202e331",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P020"
+    },
+    {
+      "annotation_record_id": "P021",
+      "message_id": "773ad8f42ef9035d3376",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P021"
+    },
+    {
+      "annotation_record_id": "P022",
+      "message_id": "19cd178c6179e56dc365",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P022"
+    },
+    {
+      "annotation_record_id": "P023",
+      "message_id": "686be102ef41c94723ce",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P023"
+    },
+    {
+      "annotation_record_id": "P024",
+      "message_id": "3e3306f1af24a2d2db8d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P024"
+    },
+    {
+      "annotation_record_id": "P025",
+      "message_id": "516a58b871f9c5ae9c4d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P025"
+    },
+    {
+      "annotation_record_id": "P026",
+      "message_id": "84adef59e51528420a6a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P026"
+    },
+    {
+      "annotation_record_id": "P027",
+      "message_id": "f2b418525be940df3f66",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P027"
+    },
+    {
+      "annotation_record_id": "P028",
+      "message_id": "478eb005848c19361028",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P028"
+    },
+    {
+      "annotation_record_id": "P029",
+      "message_id": "3927b8ac666339740786",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P029"
+    },
+    {
+      "annotation_record_id": "P030",
+      "message_id": "9877bc9b06fe96f84b6d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P030"
+    },
+    {
+      "annotation_record_id": "P031",
+      "message_id": "cc36c41d18922b8da28e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P031"
+    },
+    {
+      "annotation_record_id": "P032",
+      "message_id": "77a9d7e73812f422fefa",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P032"
+    },
+    {
+      "annotation_record_id": "P033",
+      "message_id": "f30b844e4248670c7440",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P033"
+    },
+    {
+      "annotation_record_id": "P034",
+      "message_id": "33b745f624c7c47737e8",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P034"
+    },
+    {
+      "annotation_record_id": "P035",
+      "message_id": "31dc587ffefbfaddb3a8",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P035"
+    },
+    {
+      "annotation_record_id": "P036",
+      "message_id": "a118f1f3b8593f1cac68",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P036"
+    },
+    {
+      "annotation_record_id": "P037",
+      "message_id": "0776866c59ed58a231ad",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P037"
+    },
+    {
+      "annotation_record_id": "P038",
+      "message_id": "6feb0dba60eb464e7ea1",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P038"
+    },
+    {
+      "annotation_record_id": "P039",
+      "message_id": "e9362091be99b5ed97d8",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P039"
+    },
+    {
+      "annotation_record_id": "P040",
+      "message_id": "9a70495e5f151275f018",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P040"
+    },
+    {
+      "annotation_record_id": "P041",
+      "message_id": "e0903d960df588890651",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P041"
+    },
+    {
+      "annotation_record_id": "P042",
+      "message_id": "386330c66c8a4b8c627b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P042"
+    },
+    {
+      "annotation_record_id": "P043",
+      "message_id": "6803203b03a0501192a6",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P043"
+    },
+    {
+      "annotation_record_id": "P044",
+      "message_id": "25c8d116999ad58c30d6",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P044"
+    },
+    {
+      "annotation_record_id": "P045",
+      "message_id": "41aaf2888f39453f5841",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P045"
+    },
+    {
+      "annotation_record_id": "P046",
+      "message_id": "ca1b5e6e0665b54b2270",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P046"
+    },
+    {
+      "annotation_record_id": "P047",
+      "message_id": "221f58d929f37c256d98",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P047"
+    },
+    {
+      "annotation_record_id": "P048",
+      "message_id": "ac732dcfc6bce848d4a2",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P048"
+    },
+    {
+      "annotation_record_id": "P049",
+      "message_id": "9979e948cf69b7e679c6",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P049"
+    },
+    {
+      "annotation_record_id": "P050",
+      "message_id": "be051f4a313bcc5ccbb8",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P050"
+    },
+    {
+      "annotation_record_id": "P051",
+      "message_id": "2e9484adf0462ff92bdb",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P051"
+    },
+    {
+      "annotation_record_id": "P052",
+      "message_id": "5626a500b6bcdac9e048",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P052"
+    },
+    {
+      "annotation_record_id": "P053",
+      "message_id": "3bf5cd0a7e115dacbff0",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P053"
+    },
+    {
+      "annotation_record_id": "P054",
+      "message_id": "2886c70775cd3353cb4d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P054"
+    },
+    {
+      "annotation_record_id": "P055",
+      "message_id": "2488fff49b1f1d6aeb16",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P055"
+    },
+    {
+      "annotation_record_id": "P056",
+      "message_id": "0a0e3cdca82190fd5a41",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P056"
+    },
+    {
+      "annotation_record_id": "P057",
+      "message_id": "830108fcf7efc906d75f",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P057"
+    },
+    {
+      "annotation_record_id": "P058",
+      "message_id": "7b25f6014f96f4a32a49",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P058"
+    },
+    {
+      "annotation_record_id": "P059",
+      "message_id": "902e74eaf70c82ff0564",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P059"
+    },
+    {
+      "annotation_record_id": "P060",
+      "message_id": "45f2500202222d8680f3",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P060"
+    },
+    {
+      "annotation_record_id": "P061",
+      "message_id": "eb0193651f7bfc57c87d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P061"
+    },
+    {
+      "annotation_record_id": "P062",
+      "message_id": "02d2db51f15516c4c0e9",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P062"
+    },
+    {
+      "annotation_record_id": "P063",
+      "message_id": "a6db48df21e77df64636",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P063"
+    },
+    {
+      "annotation_record_id": "P064",
+      "message_id": "e4f6a01aa3cbefe3deb8",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P064"
+    },
+    {
+      "annotation_record_id": "P065",
+      "message_id": "9b5befc6221dbdf1dcdd",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P065"
+    },
+    {
+      "annotation_record_id": "P066",
+      "message_id": "b43a11c2366e8a483e50",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P066"
+    },
+    {
+      "annotation_record_id": "P067",
+      "message_id": "a20a3a0d047418252138",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P067"
+    },
+    {
+      "annotation_record_id": "P068",
+      "message_id": "9670b3a8c3f2ed16505d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P068"
+    },
+    {
+      "annotation_record_id": "P069",
+      "message_id": "40175eb83d7560085369",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P069"
+    },
+    {
+      "annotation_record_id": "P070",
+      "message_id": "1390e4b4034f158c6854",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P070"
+    },
+    {
+      "annotation_record_id": "P071",
+      "message_id": "40cc5323531919a1e4a0",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P071"
+    },
+    {
+      "annotation_record_id": "P072",
+      "message_id": "7634896ced605b85e68c",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P072"
+    },
+    {
+      "annotation_record_id": "P073",
+      "message_id": "638792a66d19039e6c76",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P073"
+    },
+    {
+      "annotation_record_id": "P074",
+      "message_id": "882a992cc912185cf288",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P074"
+    },
+    {
+      "annotation_record_id": "P075",
+      "message_id": "4bcf21a39eecc5a32bb6",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P075"
+    },
+    {
+      "annotation_record_id": "P076",
+      "message_id": "1768b736eed1f53cad52",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P076"
+    },
+    {
+      "annotation_record_id": "P077",
+      "message_id": "1ab44c3201239afe5256",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P077"
+    },
+    {
+      "annotation_record_id": "P078",
+      "message_id": "03f8a08454b24db30155",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P078"
+    },
+    {
+      "annotation_record_id": "P079",
+      "message_id": "d2709db2b2e2a79585d5",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P079"
+    },
+    {
+      "annotation_record_id": "P080",
+      "message_id": "11ac141f7481b676f678",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P080"
+    },
+    {
+      "annotation_record_id": "P081",
+      "message_id": "4246119cb7c5aa529c27",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P081"
+    },
+    {
+      "annotation_record_id": "P082",
+      "message_id": "94bff8afc4629a5bbcb3",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P082"
+    },
+    {
+      "annotation_record_id": "P083",
+      "message_id": "6f6acce4486ccf8a0416",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P083"
+    },
+    {
+      "annotation_record_id": "P084",
+      "message_id": "fe532bfdb44769ecac37",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P084"
+    },
+    {
+      "annotation_record_id": "P085",
+      "message_id": "02b8a1dfc5bfa04dcc57",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P085"
+    },
+    {
+      "annotation_record_id": "P086",
+      "message_id": "087e3d5f862fa4532c6c",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P086"
+    },
+    {
+      "annotation_record_id": "P087",
+      "message_id": "d64e0e7402ce21c0f03b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P087"
+    },
+    {
+      "annotation_record_id": "P088",
+      "message_id": "a344a5c128808949f6c5",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P088"
+    },
+    {
+      "annotation_record_id": "P089",
+      "message_id": "f3f892ae138ea6e3d527",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P089"
+    },
+    {
+      "annotation_record_id": "P090",
+      "message_id": "15f3508833d0916dd1e4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P090"
+    },
+    {
+      "annotation_record_id": "P091",
+      "message_id": "4790e7df2b8a51f9aadf",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P091"
+    },
+    {
+      "annotation_record_id": "P092",
+      "message_id": "0d7369e57b2bbba1393c",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P092"
+    },
+    {
+      "annotation_record_id": "P093",
+      "message_id": "2b9591cfac4de85bd0d0",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P093"
+    },
+    {
+      "annotation_record_id": "P094",
+      "message_id": "c24c143413d028665246",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P094"
+    },
+    {
+      "annotation_record_id": "P095",
+      "message_id": "e9c81cbfd79b2a04851d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P095"
+    },
+    {
+      "annotation_record_id": "P096",
+      "message_id": "58e72bf601d39feb8309",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P096"
+    },
+    {
+      "annotation_record_id": "P097",
+      "message_id": "aaa3c9b273ac5eab8575",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P097"
+    },
+    {
+      "annotation_record_id": "P098",
+      "message_id": "7bfde635e6de72234daf",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P098"
+    },
+    {
+      "annotation_record_id": "P099",
+      "message_id": "5be17963ce4fecb400d4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P099"
+    },
+    {
+      "annotation_record_id": "P100",
+      "message_id": "642eb2dcb0fd52e1f13f",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P100"
+    },
+    {
+      "annotation_record_id": "P101",
+      "message_id": "ed2b8cdb040007653750",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P101"
+    },
+    {
+      "annotation_record_id": "P102",
+      "message_id": "3c09ef0d1d1a3c6c7e40",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P102"
+    },
+    {
+      "annotation_record_id": "P103",
+      "message_id": "76ff0cfe3f496a6def34",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P103"
+    },
+    {
+      "annotation_record_id": "P104",
+      "message_id": "74b408a23853f20cc872",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P104"
+    },
+    {
+      "annotation_record_id": "P105",
+      "message_id": "2e5aa930d75d15bb9fd5",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P105"
+    },
+    {
+      "annotation_record_id": "P106",
+      "message_id": "3abfea239114f680e2f9",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P106"
+    },
+    {
+      "annotation_record_id": "P107",
+      "message_id": "647dc59fc414ab541692",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P107"
+    },
+    {
+      "annotation_record_id": "P108",
+      "message_id": "bb2fbf41fc2b8c145125",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P108"
+    },
+    {
+      "annotation_record_id": "P109",
+      "message_id": "c018d82fd6fa00037cd1",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P109"
+    },
+    {
+      "annotation_record_id": "P110",
+      "message_id": "e7e1806a36a4f95f9c28",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P110"
+    },
+    {
+      "annotation_record_id": "P111",
+      "message_id": "bfbe4834d9da6793648e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P111"
+    },
+    {
+      "annotation_record_id": "P112",
+      "message_id": "dd8418c70191fa6fc81b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P112"
+    },
+    {
+      "annotation_record_id": "P113",
+      "message_id": "20da5ab88f8abc81b29f",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P113"
+    },
+    {
+      "annotation_record_id": "P114",
+      "message_id": "14ed8a907230f04d7866",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P114"
+    },
+    {
+      "annotation_record_id": "P115",
+      "message_id": "bbe70d4b968110b5a7a1",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P115"
+    },
+    {
+      "annotation_record_id": "P116",
+      "message_id": "49f6ec799cc4c7410c99",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P116"
+    },
+    {
+      "annotation_record_id": "P117",
+      "message_id": "ca004e4d7590f67a81eb",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P117"
+    },
+    {
+      "annotation_record_id": "P118",
+      "message_id": "0d4c46bfbba052b37cc0",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P118"
+    },
+    {
+      "annotation_record_id": "P119",
+      "message_id": "fd5f19fba6729c093769",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P119"
+    },
+    {
+      "annotation_record_id": "P120",
+      "message_id": "8819e43620ee9627811a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P120"
+    },
+    {
+      "annotation_record_id": "P121",
+      "message_id": "d138319b35a3b5100941",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P121"
+    },
+    {
+      "annotation_record_id": "P122",
+      "message_id": "db4f4c9b4927b833c76d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P122"
+    },
+    {
+      "annotation_record_id": "P123",
+      "message_id": "d86c4ddc7f4623365d5b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P123"
+    },
+    {
+      "annotation_record_id": "P124",
+      "message_id": "6d4e27241d55d3b1eb32",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P124"
+    },
+    {
+      "annotation_record_id": "P125",
+      "message_id": "e3a458ff23f5a8828f3d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P125"
+    },
+    {
+      "annotation_record_id": "P126",
+      "message_id": "02724dae3e5821e03bb5",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P126"
+    },
+    {
+      "annotation_record_id": "P127",
+      "message_id": "3aa55e56b25c568c0058",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P127"
+    },
+    {
+      "annotation_record_id": "P128",
+      "message_id": "041a480c852b96b9a383",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P128"
+    },
+    {
+      "annotation_record_id": "P129",
+      "message_id": "11a1112e07ddccd89415",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P129"
+    },
+    {
+      "annotation_record_id": "P130",
+      "message_id": "bf4395e8b496bee2f3c4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P130"
+    },
+    {
+      "annotation_record_id": "P131",
+      "message_id": "92b9595f7db5c6a11a6f",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P131"
+    },
+    {
+      "annotation_record_id": "P132",
+      "message_id": "0b91b57c7711c3e56dbc",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P132"
+    },
+    {
+      "annotation_record_id": "P133",
+      "message_id": "0f1a047dd7c0b65f18f5",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P133"
+    },
+    {
+      "annotation_record_id": "P134",
+      "message_id": "96edc8c921c9e144d77e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P134"
+    },
+    {
+      "annotation_record_id": "P135",
+      "message_id": "02a3c32008155f548aef",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P135"
+    },
+    {
+      "annotation_record_id": "P136",
+      "message_id": "f2852f164da84163c0e4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P136"
+    },
+    {
+      "annotation_record_id": "P137",
+      "message_id": "99e4cedd0c23390b6e77",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P137"
+    },
+    {
+      "annotation_record_id": "P138",
+      "message_id": "75c042ed6155cd9e14bb",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P138"
+    },
+    {
+      "annotation_record_id": "P139",
+      "message_id": "979fef7b290025dc7a35",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P139"
+    },
+    {
+      "annotation_record_id": "P140",
+      "message_id": "503f49defbaf12563e5e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P140"
+    },
+    {
+      "annotation_record_id": "P141",
+      "message_id": "1e8430cc512fe4ff2f2b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P141"
+    },
+    {
+      "annotation_record_id": "P142",
+      "message_id": "d022e6e241a285120e7a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P142"
+    },
+    {
+      "annotation_record_id": "P143",
+      "message_id": "ba5a918a641ea64c26c4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P143"
+    },
+    {
+      "annotation_record_id": "P144",
+      "message_id": "c66aa18950d5a7c56137",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P144"
+    },
+    {
+      "annotation_record_id": "P145",
+      "message_id": "4bbb309018164537d5da",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P145"
+    },
+    {
+      "annotation_record_id": "P146",
+      "message_id": "932e41d33fca5adac637",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P146"
+    },
+    {
+      "annotation_record_id": "P147",
+      "message_id": "1065f67832716aa56588",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P147"
+    },
+    {
+      "annotation_record_id": "P148",
+      "message_id": "b73a6395f69030dad3dd",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P148"
+    },
+    {
+      "annotation_record_id": "P149",
+      "message_id": "fd0018539d8f6d069046",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P149"
+    },
+    {
+      "annotation_record_id": "P150",
+      "message_id": "adf72bcf2b58e7d44934",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P150"
+    },
+    {
+      "annotation_record_id": "P151",
+      "message_id": "0c47a31273ccbba40cd7",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P151"
+    },
+    {
+      "annotation_record_id": "P152",
+      "message_id": "2aba70a22baf0be7dd14",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P152"
+    },
+    {
+      "annotation_record_id": "P153",
+      "message_id": "ce873bacf95ed2712a53",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P153"
+    },
+    {
+      "annotation_record_id": "P154",
+      "message_id": "eba787fb5d785858b544",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P154"
+    },
+    {
+      "annotation_record_id": "P155",
+      "message_id": "0a896347566b08f39067",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P155"
+    },
+    {
+      "annotation_record_id": "P156",
+      "message_id": "45c9365887c7623e485d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P156"
+    },
+    {
+      "annotation_record_id": "P157",
+      "message_id": "0ea3830f68742c46c09d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P157"
+    },
+    {
+      "annotation_record_id": "P158",
+      "message_id": "639fc1b9d1466979b4cc",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P158"
+    },
+    {
+      "annotation_record_id": "P159",
+      "message_id": "6f9db12bc269b28ba298",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P159"
+    },
+    {
+      "annotation_record_id": "P160",
+      "message_id": "dd90670442c50fca9b0a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P160"
+    },
+    {
+      "annotation_record_id": "P161",
+      "message_id": "aafb7fb075869248e931",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P161"
+    },
+    {
+      "annotation_record_id": "P162",
+      "message_id": "895154baa9da66022f5d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P162"
+    },
+    {
+      "annotation_record_id": "P163",
+      "message_id": "8b7aec95b3071acc6de4",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P163"
+    },
+    {
+      "annotation_record_id": "P164",
+      "message_id": "c4859385c77e4836382a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P164"
+    },
+    {
+      "annotation_record_id": "P165",
+      "message_id": "d3e6d916a81cd28ff37b",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P165"
+    },
+    {
+      "annotation_record_id": "P166",
+      "message_id": "cfb2c014abba7d0111f0",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P166"
+    },
+    {
+      "annotation_record_id": "P167",
+      "message_id": "57b7ffd5f0a3b088e7ec",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P167"
+    },
+    {
+      "annotation_record_id": "P168",
+      "message_id": "346f4d640c02c594d624",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P168"
+    },
+    {
+      "annotation_record_id": "P169",
+      "message_id": "e48032f6366d234c969d",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P169"
+    },
+    {
+      "annotation_record_id": "P170",
+      "message_id": "0432d8d03ad8ca09f215",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P170"
+    },
+    {
+      "annotation_record_id": "P171",
+      "message_id": "c456f349068a6b226c70",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P171"
+    },
+    {
+      "annotation_record_id": "P172",
+      "message_id": "cb198da2d3dc0c674a5f",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P172"
+    },
+    {
+      "annotation_record_id": "P173",
+      "message_id": "98089b8a7789768d57ee",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P173"
+    },
+    {
+      "annotation_record_id": "P174",
+      "message_id": "f83cf04cf2db31bac285",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P174"
+    },
+    {
+      "annotation_record_id": "P175",
+      "message_id": "53facec17cad1601e7bc",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P175"
+    },
+    {
+      "annotation_record_id": "P176",
+      "message_id": "4321ab7e5e909b3e22ad",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P176"
+    },
+    {
+      "annotation_record_id": "P177",
+      "message_id": "4e6ef531feeca97fcf77",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P177"
+    },
+    {
+      "annotation_record_id": "P178",
+      "message_id": "654f61b39813d2236566",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P178"
+    },
+    {
+      "annotation_record_id": "P179",
+      "message_id": "6d49b39876c9acf7621c",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P179"
+    },
+    {
+      "annotation_record_id": "P180",
+      "message_id": "2bd623dedbb1f5ca9620",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P180"
+    },
+    {
+      "annotation_record_id": "P181",
+      "message_id": "f377a2b82effc2f368d5",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P181"
+    },
+    {
+      "annotation_record_id": "P182",
+      "message_id": "f96311932a73e66fa262",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P182"
+    },
+    {
+      "annotation_record_id": "P183",
+      "message_id": "2b1f9c8caca3ae20ea26",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P183"
+    },
+    {
+      "annotation_record_id": "P184",
+      "message_id": "5c832f8b88201cca7781",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P184"
+    },
+    {
+      "annotation_record_id": "P185",
+      "message_id": "e0ae641f18951345e943",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P185"
+    },
+    {
+      "annotation_record_id": "P186",
+      "message_id": "675ee5beceb305dcbfdb",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P186"
+    },
+    {
+      "annotation_record_id": "P187",
+      "message_id": "9b5eae1085e3f616af5e",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P187"
+    },
+    {
+      "annotation_record_id": "P188",
+      "message_id": "61b7e8e6c855c4a3bf3a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P188"
+    },
+    {
+      "annotation_record_id": "P189",
+      "message_id": "6e1d1a107f11755a97ab",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P189"
+    },
+    {
+      "annotation_record_id": "P190",
+      "message_id": "d6346f5ffed840316328",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P190"
+    },
+    {
+      "annotation_record_id": "P191",
+      "message_id": "2ceb3611ae39de5a5e82",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P191"
+    },
+    {
+      "annotation_record_id": "P192",
+      "message_id": "117b65fa6b07c339b61c",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P192"
+    },
+    {
+      "annotation_record_id": "P193",
+      "message_id": "ea49639f4cab49dbccb7",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P193"
+    },
+    {
+      "annotation_record_id": "P194",
+      "message_id": "3067f9acf10a281c6b94",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P194"
+    },
+    {
+      "annotation_record_id": "P195",
+      "message_id": "88a664455eb763b10168",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P195"
+    },
+    {
+      "annotation_record_id": "P196",
+      "message_id": "d80af97dd84d20db98c1",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P196"
+    },
+    {
+      "annotation_record_id": "P197",
+      "message_id": "3f8f8942f8f3bb97217a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P197"
+    },
+    {
+      "annotation_record_id": "P198",
+      "message_id": "ac08ae904c799a09ff5a",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P198"
+    },
+    {
+      "annotation_record_id": "P199",
+      "message_id": "c2718f6dd3d8618db0e1",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P199"
+    },
+    {
+      "annotation_record_id": "P200",
+      "message_id": "92c70b202fe79ede1a31",
+      "source": "review_records",
+      "section": "pairs",
+      "source_entry_key": "P200"
+    }
+  ]
+}

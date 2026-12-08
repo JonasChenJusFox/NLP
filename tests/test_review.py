@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import shutil
+import subprocess
 
 import pandas as pd
 import pytest
@@ -272,3 +274,154 @@ def test_reused_snapshot_verifies_archived_report_hashes(baseline):
     with pytest.raises(ValueError, match="corrupt profile/run.json"):
         review.apply_review(source, decisions, manifest, source)
     assert (source / "splits.csv").read_bytes() == original_split
+
+
+@pytest.fixture
+def metadata_supersession(baseline, monkeypatch):
+    """A local historical commit and unchanged decisions adopted by a human."""
+    if shutil.which("git") is None:
+        pytest.skip("Git is needed to validate historical metadata supersession.")
+    source, decisions, manifest, _, _ = baseline
+    repository = manifest.parent
+    monkeypatch.setattr(review, "REPOSITORY_ROOT", repository)
+    metadata = json.loads(manifest.read_text())
+    metadata.update(reviewed_rows=2, original_label_counts={"ham": 1, "spam": 1},
+                    common_suffix_count=1, missing_evidence=["recipient consent"],
+                    scope="The complete mixed-label training group only.",
+                    independent_second_review="Historical supporting review.", user_annotation_id="historical-id")
+    manifest.write_text(json.dumps(metadata), encoding="utf-8")
+
+    def git(*arguments):
+        return subprocess.run(["git", "-C", str(repository), *arguments], check=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+
+    git("init", "--quiet")
+    git("add", "--", decisions.name, manifest.name)
+    git("-c", "user.name=Review Fixture", "-c", "user.email=review@example.test",
+        "commit", "--quiet", "-m", "Preserve historical review metadata")
+    commit = git("rev-parse", "HEAD").decode().strip()
+    old_decisions, old_manifest = decisions.read_bytes(), manifest.read_bytes()
+    initial = review.apply_review(source, decisions, manifest, source)
+    # A real frozen run retains a later verification file; an idempotent
+    # metadata adoption must preserve it rather than invalidate it.
+    (source / "verification.json").write_text('{"frozen_verification": true}', encoding="utf-8")
+    table = review.read_frame(old_decisions)
+    table["reviewer"] = "Jonas Chen"
+    decisions.write_bytes(review.csv_bytes(table))
+    metadata.pop("independent_second_review")
+    metadata.pop("user_annotation_id")
+    metadata.update(reviewer="Jonas Chen", reviewed_at="2026-12-08", status="completed_user_confirmed",
+                    outcomes_match_existing_records=True, reasons_confirmed=True,
+                    recorded_basis="User explicitly confirmed all 237 existing verdicts and reasons without changes.",
+                    decisions_sha256=digest(decisions.read_bytes()),
+                    supersedes={"git_commit": commit, "decisions_path": decisions.name,
+                                "manifest_path": manifest.name, "decisions_sha256": digest(old_decisions),
+                                "manifest_sha256": digest(old_manifest)})
+    manifest.write_text(json.dumps(metadata), encoding="utf-8")
+    before = {str(path.relative_to(source)): path.read_bytes()
+              for path in source.rglob("*") if path.is_file()}
+    return source, decisions, manifest, initial, before
+
+
+def frozen_files(source):
+    return {str(path.relative_to(source)): path.read_bytes()
+            for path in source.rglob("*") if path.is_file()}
+
+
+def test_confirmed_metadata_supersession_preserves_the_complete_frozen_run(metadata_supersession):
+    source, decisions, manifest, initial, before = metadata_supersession
+    assert review.apply_review(source, decisions, manifest, source) == initial
+    assert frozen_files(source) == before
+    # The current confirmation does not rewrite the historical audit author.
+    assert initial["label_review"]["reviewer"] == "Codex review"
+    assert json.loads(manifest.read_text())["reviewer"] == "Jonas Chen"
+    assert review.apply_review(source, decisions, manifest, source) == initial
+    assert frozen_files(source) == before
+
+
+@pytest.mark.parametrize("field", ["message_id", "group_id", "original_label", "decision", "reason_code", "review_note", "row_order", "extra_column"])
+def test_metadata_supersession_rejects_any_changed_scientific_decision(metadata_supersession, field):
+    source, decisions, manifest, _, before = metadata_supersession
+    table = review.read_frame(decisions.read_bytes())
+    if field == "row_order":
+        table = table.iloc[::-1].reset_index(drop=True)
+    elif field == "extra_column":
+        table["new_column"] = "new content"
+    else:
+        table.loc[0, field] += " changed"
+    decisions.write_bytes(review.csv_bytes(table))
+    metadata = json.loads(manifest.read_text())
+    metadata["decisions_sha256"] = digest(decisions.read_bytes())
+    manifest.write_text(json.dumps(metadata), encoding="utf-8")
+    with pytest.raises(ValueError, match="preserve every decision"):
+        review.apply_review(source, decisions, manifest, source)
+    assert frozen_files(source) == before
+
+
+@pytest.mark.parametrize("field,value", [("policy", "different policy"), ("scope", "different scope"),
+                                          ("reviewed_rows", 3), ("missing_evidence", []),
+                                          ("original_label_counts", {"ham": 0, "spam": 2}),
+                                          ("common_suffix_count", 2)])
+def test_metadata_supersession_rejects_changed_manifest_science(metadata_supersession, field, value):
+    source, decisions, manifest, _, before = metadata_supersession
+    metadata = json.loads(manifest.read_text())
+    metadata[field] = value
+    manifest.write_text(json.dumps(metadata), encoding="utf-8")
+    with pytest.raises(ValueError, match="scientific manifest field"):
+        review.apply_review(source, decisions, manifest, source)
+    assert frozen_files(source) == before
+
+
+@pytest.mark.parametrize("field,value", [("reviewer", "Another reviewer"), ("reviewed_at", "2026-12-09"),
+                                          ("status", "pending"), ("outcomes_match_existing_records", False),
+                                          ("reasons_confirmed", False), ("reasons_confirmed", 1),
+                                          ("recorded_basis", "")])
+def test_metadata_supersession_requires_the_exact_confirmed_human_adoption(metadata_supersession, field, value):
+    source, decisions, manifest, _, before = metadata_supersession
+    metadata = json.loads(manifest.read_text())
+    metadata[field] = value
+    manifest.write_text(json.dumps(metadata), encoding="utf-8")
+    with pytest.raises(ValueError, match="dated user-confirmed adoption"):
+        review.apply_review(source, decisions, manifest, source)
+    assert frozen_files(source) == before
+
+
+@pytest.mark.parametrize("field,value", [("git_commit", "HEAD"), ("git_commit", "f" * 40),
+                                          ("decisions_path", "../decisions.csv"),
+                                          ("manifest_path", "different.json"),
+                                          ("decisions_sha256", "0" * 64),
+                                          ("manifest_sha256", "0" * 64)])
+def test_metadata_supersession_requires_real_exact_historical_git_blobs(metadata_supersession, field, value):
+    source, decisions, manifest, _, before = metadata_supersession
+    metadata = json.loads(manifest.read_text())
+    metadata["supersedes"][field] = value
+    manifest.write_text(json.dumps(metadata), encoding="utf-8")
+    with pytest.raises(ValueError):
+        review.apply_review(source, decisions, manifest, source)
+    assert frozen_files(source) == before
+
+
+def test_metadata_supersession_rejects_changed_reviewed_split_or_new_output(metadata_supersession):
+    source, decisions, manifest, _, before = metadata_supersession
+    output = source.parent / "other-output"
+    with pytest.raises(ValueError, match="Input already has a review"):
+        review.apply_review(source, decisions, manifest, output)
+    assert not output.exists() and frozen_files(source) == before
+    (source / "splits.csv").write_bytes((source / "splits.csv").read_bytes().replace(b"heldout private", b"changed heldout"))
+    changed = frozen_files(source)
+    with pytest.raises(ValueError, match="complete reviewed output split"):
+        review.apply_review(source, decisions, manifest, source)
+    assert frozen_files(source) == changed
+
+
+def test_confirmed_manifest_applies_normally_to_a_fresh_baseline(metadata_supersession):
+    source, decisions, manifest, initial, before = metadata_supersession
+    snapshot = review.SNAPSHOT_ROOT / initial["label_review"]["input_splits_sha256"]
+    destination = source.parent / "new-reproduction"
+    reproduced = review.apply_review(snapshot, decisions, manifest, destination)
+    assert reproduced["splits_sha256"] == initial["splits_sha256"]
+    assert reproduced["label_review"]["reviewer"] == "Jonas Chen"
+    assert reproduced["label_review"]["manifest_sha256"] == digest(manifest.read_bytes())
+    assert reproduced["label_review"]["decisions_sha256"] == digest(decisions.read_bytes())
+    assert (destination / "splits.csv").read_bytes() == before["splits.csv"]
+    assert frozen_files(source) == before

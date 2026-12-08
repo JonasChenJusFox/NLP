@@ -369,7 +369,7 @@ class WorkbookBuilder:
         self.finish_table(ws, headers, DATA_ROW + len(self.data["recovery_classification"]) - 1, "JointOutcomes")
 
     def protocol_sheet(self):
-        ws = self.sheet("Protocol", "Protocol · Experiment settings and evidence boundaries", "Configuration and audit facts are imported; pending human verification is not converted into completed annotation.", 4)
+        ws = self.sheet("Protocol", "Protocol · Experiment settings and evidence boundaries", "Configuration and dated review records are imported; human completion follows the recorded user confirmation.", 4)
         headers = ["Section", "Field", "Value", "Interpretation"]
         self.headers(ws, headers)
         ws.set_column(0, 0, 22)
@@ -378,11 +378,24 @@ class WorkbookBuilder:
         ws.set_column(3, 3, 72)
         data = self.data
         tests = _find_test_count(data.get("validation", {}))
+        human = data["human_review"]
+        completed = human.get("status") in {"completed", "completed_user_confirmed"}
+        human_note = ("Completion explicitly confirmed by the user; detailed check findings retain their actual provenance."
+                      if completed else "No completed human review is claimed while this record is pending.")
+        if completed and human.get("outcomes_match_existing_records") and human.get("reasons_confirmed"):
+            human_note = "User confirmed completion and agreement with every recorded judgment and item-level reason."
+        pair_review = data.get("perturbation_review") or {}
+        protected = data.get("protected_originals", {})
+        historical = sum(record.get("source") == "git_history" for record in protected.values())
+        protected_note = (f"{len(protected) - historical} workspace files retain their original SHA-256; {historical} original review records are checked in pinned Git history. Current review metadata is verified separately."
+                          if historical else "Original SHA-256 values compared with pre-revision records.")
         facts = [
             ("Verification", "Tests passed", tests, "Software validation; not a research accuracy estimate."),
-            ("Verification", "Protected original files", len(data.get("protected_originals", {})), "Original SHA-256 values compared with pre-revision records."),
-            ("Human review", "Human review status", data["human_review"].get("status", "pending"), "No independent human semantic verification is claimed while pending."),
-            ("Human review", "Reviewer", data["human_review"].get("human_reviewer"), "Do not invent a reviewer or completion date."),
+            ("Verification", "Protected original files", len(protected), protected_note),
+            ("Human review", "Human review status", human.get("status", "pending"), human_note),
+            ("Human review", "Reviewer", human.get("human_reviewer"), "Reviewer identity recorded from the user's explicit confirmation."),
+            ("Human review", "Review date", human.get("reviewed_at") or human.get("requested_review_date"), "Review date and scope are retained in the dated audit record."),
+            ("Human review", "Perturbation pairs reviewed", pair_review.get("sample_size", 0), "Distinct development messages/groups; per-item outcomes and concerns are retained in the dated review audit."),
             ("Data", "Training messages", data["protocol"].get("split_counts", {}).get("train", 46797), "Vocabulary, IDF, normalization evidence and classifier fit use training only."),
             ("Data", "Development messages", data["protocol"].get("split_counts", {}).get("dev", 10039), "All hyperparameter selection uses development only."),
             ("Data", "Test messages", data["protocol"].get("split_counts", {}).get("test", 10040), "Previously evaluated project test set; supplementary results are not a new blind test."),
@@ -398,10 +411,16 @@ class WorkbookBuilder:
             ("Study", "Interval interpretation", "pointwise 95%; no multiplicity correction", "An interval spanning or touching zero does not establish equivalence."),
             ("Study", "Alias interpretation", "C60_selected / C60_t05 / C60_lr2_t05", "Shared candidates; identical model + threshold are one prediction set, not independent replications."),
         ]
+        assistance = data.get("ai_assistance") or {}
+        for key, field, interpretation in (
+                ("scope", "Scope", "Recorded assistance in organizing statistical data and drafting the data report."),
+                ("human_verification", "Human verification", "The dated human review records retain the reviewer, scope, judgments and reasons.")):
+            if assistance.get(key):
+                facts.append(("AI assistance", field, assistance[key], interpretation))
         for index, fact in enumerate(facts, DATA_ROW):
             for col, value in enumerate(fact):
                 self.write(ws, index, col, value, "warning" if fact[0] == "Human review" else "integer" if isinstance(value, int) else "wrap")
-            ws.set_row(index, 42 if index >= DATA_ROW + 4 else 34)
+            ws.set_row(index, 70 if fact[0] == "AI assistance" else 42 if index >= DATA_ROW + 4 else 34)
             self.protocol_lookup[fact[1]] = (index, fact[2])
         start = DATA_ROW + len(facts) + 3
         ws.merge_range(start - 1, 0, start - 1, 3, "Actual fair-comparison configuration · one row per protocol alias", self.formats["section"])
@@ -436,7 +455,21 @@ class WorkbookBuilder:
         ws.set_column(4, 4, 58)
         rows = [("Workbook source JSON", str(source_path), _hash(source_path), "READ ONLY", "All numerical results and validation imported from this completed summary.")]
         rows.extend((key, record["path"], record["sha256"], "SOURCE", "Saved experiment evidence") for key, record in self.data["sources"].items())
-        rows.extend(("Protected original", path, record["actual"], "MATCH" if record["actual"] == record["expected"] else "MISMATCH", "Pre-revision expected SHA-256: " + record["expected"]) for path, record in self.data.get("protected_originals", {}).items())
+        for path, record in self.data.get("protected_originals", {}).items():
+            if record.get("source") == "git_history":
+                commit = record["git_commit"]
+                if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
+                    raise ValueError("Historical review evidence requires a full Git commit SHA: " + path)
+                rows.append(("Protected original (Git history)", f"git:{commit}:{path}", record["actual"],
+                             "MATCH" if record["actual"] == record["expected"] else "MISMATCH",
+                             "Historical expected SHA-256: " + record["expected"]))
+                rows.append(("Current review metadata", path, record["current_actual"],
+                             "MATCH" if record["current_actual"] == record["current_expected"] else "MISMATCH",
+                             "Current metadata expected SHA-256: " + record["current_expected"]))
+            else:
+                rows.append(("Protected original", path, record["actual"],
+                             "MATCH" if record["actual"] == record["expected"] else "MISMATCH",
+                             "Pre-revision expected SHA-256: " + record["expected"]))
         rows.append(("Prior workbook", str(reference) if reference else "Not included", _hash(reference) if reference else "", "INCLUDED" if reference else "OPTIONAL ABSENT", "Only the original 12 demonstration cases/explorer and assignment coverage are carried forward; no new OCR cases."))
         for index, record in enumerate(rows, DATA_ROW):
             for col, value in enumerate(record):
@@ -566,9 +599,20 @@ class WorkbookBuilder:
             self.formula(ws, row, 3, formula, cached, "calc_integer")
             ws.merge_range(row, 4, row, 7, note, self.formats["wrap"])
             ws.set_row(row, 30)
-        for row, field, label, note in ((20, "Human review status", "37-record quarantine · Human review", "Pending: no named human semantic verification is recorded. User delegation and a second AI review are not human verification."),
+        human = self.data["human_review"]
+        human_done = human.get("status") in {"completed", "completed_user_confirmed"}
+        human_note = (f"{human.get('human_reviewer', 'Not recorded')} / {human.get('reviewed_at', 'Not recorded')}. Completion confirmed by the user; see the dated audit records."
+                      if human_done else "Pending: no completed human review is recorded for this scope.")
+        if human_done and human.get("outcomes_match_existing_records") and human.get("reasons_confirmed"):
+            human_note = (f"{human.get('human_reviewer')} / {human.get('reviewed_at')}. "
+                          "User confirmed completion and agreement with all recorded judgments and reasons.")
+        historical = sum(record.get("source") == "git_history" for record in self.data.get("protected_originals", {}).values())
+        protected_note = (f"{len(self.data.get('protected_originals', {})) - historical} unchanged workspace files; {historical} original review records verified in Git history. Current review metadata is also checked."
+                          if historical else "All recorded SHA-256 values match their pre-revision fingerprints.")
+        for row, field, label, note in ((20, "Human review status", "37-record quarantine · Human review", human_note),
+                                         (21, "Perturbation pairs reviewed", "Original / perturbed pairs reviewed", "Distinct development messages and groups; findings and uncertain cases remain in the dated audit."),
                                          (22, "Tests passed", "Software tests passed", "Software regression validation; not evidence of research accuracy."),
-                                         (23, "Protected original files", "Protected original files", "All recorded SHA-256 values match their pre-revision fingerprints.")):
+                                         (23, "Protected original files", "Protected original evidence", protected_note)):
             source_row, value = self.protocol_lookup[field]
             ws.merge_range(row, 0, row, 2, label, self.formats["warning"] if row == 20 else self.formats["body"])
             self.formula(ws, row, 3, "=" + _reference("Protocol", source_row, 2), value, "warning" if row == 20 else "calc_integer")
