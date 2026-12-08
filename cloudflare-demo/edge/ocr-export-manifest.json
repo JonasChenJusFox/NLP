@@ -1,0 +1,15 @@
+{
+  "model_id": "0a5e55ba59107402",
+  "original_model_id": "9439f39e3b9e7f45",
+  "source_joblib_sha256": "5c5a037e1bd76f47b851ee3da1861229ebbd4fdaf0f1a887ed5cc18b020d882d",
+  "export_sha256": "93ae77cd7d3b19d8d8736912c45f779c9cfe92b1b6498beddac415279c272083",
+  "freeze_sha256": "b9b4ec2092764f0e75de0bc7708d8ecb64ca0b8218961cc429465f0612138660",
+  "bytes": 3800162,
+  "idf_float64_le_sha256": "ad04cd468a1b18dcbe81cb1a0d0231fe8eaaebca457aa4e1ec00365c01b4766f",
+  "coefficient_float64_le_sha256": "a9aa89458b812efbebd5a9685cb2ba3a4a100629ac68c95f4c36066deff14476",
+  "feature_count": 30000,
+  "api_fixture_cases": 268,
+  "fixtures_sha256": "31b0ff786e8f5643eccb2a710ee1bb7c0f3e402cafb3079f4e1661c2ca46e5e5",
+  "float_format": "IEEE754 Float64 little-endian, base64",
+  "new_training": false
+}

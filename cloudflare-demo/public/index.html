@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SMS Spam Robustness</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=ocr1">
+  <script src="app.js?v=ocr1" defer></script>
 </head>
 <body>
   <main>
@@ -22,6 +22,7 @@
         <button type="button" data-example="spam">Spam</button>
         <button type="button" data-example="ham">Ham</button>
         <button type="button" data-example="protected">URLs and phone numbers</button>
+        <button type="button" data-example="ocr">OCR recovery</button>
       </div>
       <p>
         <label for="method">Modification</label>
@@ -29,8 +30,20 @@
           <option value="substitution">Character substitution: free → fr€e</option>
           <option value="punctuation">Punctuation insertion: free → f.r.e.e</option>
           <option value="repetition">Character repetition: free → freee</option>
+          <option value="ocr_like">Synthetic OCR-like noise</option>
         </select>
       </p>
+      <p id="ocr-options" hidden>
+        <label for="ocr-subtype">OCR noise type</label>
+        <select id="ocr-subtype">
+          <option value="">Mixed (seeded subtype selection)</option>
+          <option value="letter_digit">Letter / digit confusion: call → ca1l</option>
+          <option value="multi_character">Multiple-character confusion: summer → surnmer</option>
+          <option value="internal_space">Internal space: winner → win ner</option>
+        </select>
+      </p>
+      <label class="checkbox-label"><input id="include-ocr" type="checkbox"> Compare the C+OCR follow-up model</label>
+      <p class="note">OCR adds conservative text post-correction using training frequency and context evidence. These are synthetic text edits; the demo does not extract text from images.</p>
       <p>Each condition changes at most one eligible word per message.</p>
       <button type="button" id="generate">Apply</button>
       <button type="button" id="reset">Reset</button>
@@ -43,13 +56,22 @@
       <div class="text-grid">
         <article><h3>Original</h3><p id="original-text">—</p></article>
         <article><h3>Modified</h3><p id="perturbed-text">—</p></article>
-        <article><h3>Normalized</h3><p id="normalized-text">—</p></article>
+        <article><h3>C normalization</h3><p id="normalized-text">—</p></article>
+        <article data-ocr hidden><h3>C+OCR normalization</h3><p id="ocr-text">—</p></article>
       </div>
       <details>
         <summary>Normalization log</summary>
         <p>Uses only the training vocabulary. Ambiguous words, likely names and abbreviations are left unchanged.</p>
         <ul id="records"><li>No results yet.</li></ul>
       </details>
+      <div data-ocr hidden>
+        <p id="ocr-summary" role="status" aria-live="polite">No OCR results yet.</p>
+        <details>
+          <summary>Additional OCR correction log</summary>
+          <p>C+OCR runs its fitted base normalization before OCR correction. Green highlights in its text show additional OCR corrections. Candidates need frequency and adjacent-word context evidence; uncertain cases remain unchanged.</p>
+          <ul id="ocr-records"><li>No results yet.</li></ul>
+        </details>
+      </div>
     </section>
 
     <section>
@@ -63,9 +85,12 @@
             <tr><td>A: Word TF-IDF + Logistic Regression</td><td id="A-original" data-prediction>—</td><td id="A-modified" data-prediction>—</td></tr>
             <tr><td>B: Character TF-IDF + Logistic Regression</td><td id="B-original" data-prediction>—</td><td id="B-modified" data-prediction>—</td></tr>
             <tr><td>C: Normalization + Word TF-IDF + Logistic Regression</td><td id="C-original" data-prediction>—</td><td id="C-modified" data-prediction>—</td></tr>
+            <tr data-ocr hidden><td>C+OCR: Normalization + OCR correction + Word TF-IDF + Logistic Regression</td><td id="C+OCR-original" data-prediction>—</td><td id="C+OCR-modified" data-prediction>—</td></tr>
+            <tr data-ocr hidden><td>C+OCR without additional OCR stage (same fitted model)</td><td id="C+OCR_without_ocr-original" data-prediction>—</td><td id="C+OCR_without_ocr-modified" data-prediction>—</td></tr>
           </tbody>
         </table>
       </div>
+      <p data-ocr hidden class="note">C+OCR is fitted separately from C. Its two rows share identical TF-IDF weights, classifier and threshold; only the additional OCR stage is toggled. Synthetic results do not establish performance on real OCR output.</p>
     </section>
   </main>
 </body>

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "pending",
+  "purpose": "Record actual human verification separately from the original AI-assisted quarantine decision without changing frozen evidence.",
+  "original_manifest": {
+    "path": "data/reviews/label_review.json",
+    "sha256": "d54780a4d3e270d29a9a54aeeaed544a68ddd30723b66bb44dcc788acbcca853"
+  },
+  "original_decisions": {
+    "path": "data/reviews/label_review.csv",
+    "sha256": "99f4cb214d528bffcfc54ad307d720743a03f9723dc775fc712100dac06a62f2"
+  },
+  "reviewed_split": {
+    "path": "data/processed/splits.csv",
+    "sha256": "cdbcdc3dcd5413614bca6396ffd8d78ad48e6380a268d1d283cb5355e912b8fc"
+  },
+  "group_id": "921353ecb6fb06ecd438",
+  "target_record_count": 37,
+  "recorded_original_label_counts": {
+    "spam": 36,
+    "ham": 1
+  },
+  "ai_assistance": {
+    "recorded_reviewer": "Codex (AI-assisted adjudication; user delegated judgment)",
+    "work": "Reviewed the mixed-label training template group and recommended whole-group quarantine because recipient consent, contact relationships and per-record source context were unavailable.",
+    "second_review": "The recorded second AI review agreed with quarantine and preservation of original labels.",
+    "limits": "Delegated user authorization and a second AI review do not establish independent human verification or spam/ham ground truth."
+  },
+  "human_reviewer": null,
+  "reviewed_at": null,
+  "reviewed_message_ids": [],
+  "completed_checks": [],
+  "planned_checks": [
+    "Inspect all 37 source records and their original labels.",
+    "Check the shared-template relationship and the recorded 36 spam / 1 ham counts.",
+    "Assess and document the rationale for quarantining the entire group without majority-vote relabelling.",
+    "Verify that the quarantine applies only to training and that retained labels, development rows and test rows are unchanged.",
+    "Record which missing contextual facts cannot be independently verified."
+  ],
+  "unverifiable_context": [
+    "recipient consent",
+    "sender-recipient relationship",
+    "per-record source/collection context"
+  ],
+  "human_notes": [],
+  "interpretation": "No human verification is claimed by this pending addendum. Set completed status only after a named person has performed and documented the stated checks."
+}

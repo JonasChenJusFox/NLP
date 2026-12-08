@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate-artifact.mjs",
-    "test:api": "node --test tests/worker.test.mjs",
+    "test:api": "node --test tests/worker.test.mjs tests/ocr-parity.test.mjs",
     "deploy:cloudflare": "npx --yes wrangler@4.166.0 deploy"
   }
 }

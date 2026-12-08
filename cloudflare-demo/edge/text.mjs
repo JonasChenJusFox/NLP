@@ -29,7 +29,7 @@ const HAS_UPPER = /[A-ZİK]/u;
 const HAS_DIGIT = new RegExp(DIGIT, 'gu');
 const ORDINAL = new RegExp(`^${DIGIT}+(?:[sSſ][tT]|[nN][dD]|[rR][dD]|[tT][hH])$`, 'u');
 
-function tokenize(text, protectContent = true) {
+export function tokenize(text, protectContent = true) {
   const pattern = protectContent ? PROTECTED_TOKENS : PLAIN_TOKENS;
   pattern.lastIndex = 0;
   const tokens = [];
@@ -45,7 +45,7 @@ function tokenize(text, protectContent = true) {
 
 // CPython random.Random(integer_seed): init_by_array, MT19937 and
 // _randbelow_with_getrandbits. Random.choice consumes rejection draws too.
-class PythonRandom {
+export class PythonRandom {
   constructor(seed) {
     if (typeof seed === 'number' && !Number.isSafeInteger(seed)) {
       throw new RangeError('Seed must be an exact integer.');
@@ -97,6 +97,10 @@ class PythonRandom {
     let candidate;
     do { candidate = this.nextUint32() >>> (32 - bits); } while (candidate >= length);
     return candidate;
+  }
+
+  random() {
+    return ((this.nextUint32() >>> 5) * 67108864 + (this.nextUint32() >>> 6)) / 9007199254740992;
   }
 }
 
@@ -171,5 +175,5 @@ export function createTextProcessor(spec) {
     return { text: tokens.map(token => token.output).join(''), tokens, records };
   }
 
-  return { tokenize, perturb, normalize };
+  return { tokenize, perturb, normalize, protectedWord };
 }

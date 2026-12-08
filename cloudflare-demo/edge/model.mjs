@@ -47,7 +47,7 @@ export function characterNgrams(text, minimum = 3, maximum = 5) {
 export function createPredictor(data) {
   if (data.format_version !== 1) throw new Error('Unsupported exported model format.');
   const models = new Map();
-  for (const system of ['A', 'B', 'C']) {
+  for (const system of Object.keys(data.models)) {
     const source = data.models[system];
     if (!source || source.features.length !== source.feature_count) throw new Error('Incomplete model vocabulary.');
     const vocabulary = new Map(source.features.map((feature, index) => [feature, index]));

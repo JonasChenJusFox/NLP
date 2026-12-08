@@ -8,6 +8,8 @@ import joblib
 import numpy as np
 import pandas as pd
 import pytest
+from fastapi.testclient import TestClient
+from backend.api import create_app
 
 from backend.models import DEFAULT_CONFIG, file_hash, load_bundle, predictions, spam_scores
 from backend.ocr_experiment import (ABLATION, build_extension, conditions, evaluate, fixed_scores,
@@ -268,3 +270,74 @@ def test_empty_matched_scopes_are_undefined(experiment, tmp_path):
     matched = report.query("scope == 'matched'")
     assert matched.n.eq(0).all()
     assert matched.spam_f1.isna().all()
+
+
+def test_opt_in_demo_predictions_and_fixed_model_ablation(experiment):
+    _, _, original, extension_path, bundle = experiment
+    with TestClient(create_app(original, extension_path)) as client:
+        assert client.get("/api/health").json()["ocr_model_id"] == bundle["model_id"]
+        for subtype in SUBTYPES:
+            response = client.post("/api/analyze", json={"text": "claim summer winner prize call now",
+                "method": "ocr_like", "subtype": subtype, "seed": 42})
+            assert response.status_code == 200
+            result = response.json()
+            assert result["modified"]["subtype"] == subtype
+            assert result["modified"]["changed_word_count"] == 1
+            assert set(result["predictions"]) == {"majority", "A", "B", "C", "C+OCR", ABLATION}
+            trace = normalize_trace(bundle["model"], result["modified"]["text"])
+            assert result["ocr"]["normalized"] == trace
+            assert result["ocr"]["recovery"] == recovery(result["original_text"], result["modified"], trace)
+            for system, field in (("C+OCR", "text"), (ABLATION, "base_text")):
+                score = fixed_scores(bundle["model"], [trace[field]])[0]
+                assert result["predictions"][system]["modified"]["score"] == pytest.approx(score)
+                assert result["predictions"][system]["threshold"] == bundle["selected"]["threshold"]
+        default = client.post("/api/analyze", json={"text": "claim summer prize"}).json()
+        opted = client.post("/api/analyze", json={"text": "claim summer prize", "include_ocr": True}).json()
+        assert "ocr" not in default
+        assert opted["ocr"]["recovery"] is None
+        for system in default["predictions"]:
+            assert default["predictions"][system] == opted["predictions"][system]
+        for invalid in ({"text": "hello", "subtype": "internal_space"},
+                        {"text": "hello", "method": "ocr_like", "subtype": "unknown"},
+                        {"text": "hello", "include_ocr": "true"}, {"text": "hello", "include_ocr": None}):
+            assert client.post("/api/analyze", json=invalid).status_code == 422
+
+
+def test_missing_and_incompatible_ocr_do_not_break_original_api(experiment, tmp_path):
+    _, _, original, extension_path, _ = experiment
+    incompatible = joblib.load(extension_path)
+    incompatible["original"]["model_id"] = "wrong-original"
+    bad = tmp_path / "incompatible.joblib"
+    joblib.dump(incompatible, bad)
+    for path in (tmp_path / "missing.joblib", bad):
+        with TestClient(create_app(original, path)) as client:
+            health = client.get("/api/health").json()
+            assert health["models_ready"] and not health["ocr_ready"]
+            assert client.post("/api/analyze", json={"text": "claim free prize"}).status_code == 200
+            for fields in ({"method": "ocr_like"}, {"include_ocr": True}):
+                assert client.post("/api/analyze", json={"text": "claim free prize", **fields}).status_code == 503
+
+
+@pytest.mark.parametrize("payload", [
+    pytest.param(b"", id="empty-artifact"),
+    pytest.param(b"Pmissing\n.", id="invalid-persistent-reference"),
+    pytest.param(b"\x80", id="truncated-pickle-protocol"),
+    pytest.param(b"\x80\x04G\x00", id="truncated-pickle-float"),
+])
+def test_corrupt_optional_ocr_artifact_keeps_original_api_available(experiment, tmp_path, payload):
+    _, _, original, _, _ = experiment
+    corrupt = tmp_path / "corrupt-ocr.joblib"
+    corrupt.write_bytes(payload)
+    with TestClient(create_app(original, corrupt)) as client:
+        health = client.get("/api/health")
+        assert health.status_code == 200
+        assert health.json()["status"] == "ok"
+        assert health.json()["models_ready"]
+        assert health.json()["ocr_ready"] is False
+        assert health.json()["ocr_model_id"] is None
+        response = client.post("/api/analyze", json={"text": "claim free prize"})
+        assert response.status_code == 200
+        assert set(response.json()["predictions"]) == {"majority", "A", "B", "C"}
+        assert "ocr" not in response.json()
+        for fields in ({"method": "ocr_like"}, {"include_ocr": True}):
+            assert client.post("/api/analyze", json={"text": "claim free prize", **fields}).status_code == 503

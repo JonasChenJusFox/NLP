@@ -1,0 +1,11 @@
+{
+  "format_version": "fair_comparison_protocol_v1",
+  "c60_word_max_features": 60000,
+  "lr_c_values": [0.5, 1.0, 2.0],
+  "decision_thresholds": [0.4, 0.5, 0.6],
+  "fixed_threshold": 0.5,
+  "diagnostic_lr_c": 2.0,
+  "selection_conditions": ["clean", "substitution", "punctuation", "repetition"],
+  "selection_objective": "mean spam F1; ties: lower mean ham FPR, then threshold closest to 0.5, then grid order",
+  "study_status": "supplementary controlled comparison using the previously evaluated project test set"
+}

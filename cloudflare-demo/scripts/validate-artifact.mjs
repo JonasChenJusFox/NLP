@@ -29,5 +29,6 @@ assert.equal(
 
 const health = await workerModule.default.fetch(new Request('https://demo.example/api/health'));
 assert.equal(health.status, 200);
-assert.deepEqual(await health.json(), {status:'ok', models_ready:true, model_id:'9439f39e3b9e7f45'});
+assert.deepEqual(await health.json(), {status:'ok', models_ready:true, model_id:'9439f39e3b9e7f45',
+  ocr_ready:true, ocr_model_id:build.ocr_model_id});
 console.log("Artifact is valid self-contained ESM; frozen models initialize successfully");

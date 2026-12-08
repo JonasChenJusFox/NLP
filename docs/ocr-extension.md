@@ -307,10 +307,21 @@ node tests/text-parity.mjs
 The original hash-covered files (`text.py`, `models.py`, `prepare.py`,
 `train.py`, `evaluate.py`) and original fitted artifacts are preserved.
 `load_bundle` retains its implementation and version checks; the extension
-records its own implementation and generator hashes separately. Existing API,
-frontend, frozen export and Cloudflare inference use the original systems.
-Deployment is a separate release action requested by the user; C+OCR is an
-offline experiment and is not exported into the public prediction API.
+records its own implementation and generator hashes separately. The original
+four-system API response and frozen export remain the defaults. The frontend
+and Cloudflare inference now also support the user-requested opt-in release:
+select synthetic OCR-like noise (mixed or one of its three subtypes), or enable
+the C+OCR comparison on an original edit method. The view includes separate
+OCR-stage correction decisions, edited-word recovery, and the fixed-model
+ablation. This is text post-correction, not image OCR extraction.
+
+`backend/ocr_demo.py` verifies the extension's original-model, split,
+implementation and package provenance before local inference.
+`cloudflare-demo/scripts/export-ocr.py` verifies the recorded freeze and exports
+the fitted weights and training evidence without retraining or repeating final
+test evaluation. The original artifact remains `9439f39e3b9e7f45`; the OCR
+artifact is `0a5e55ba59107402`. See the frontend and Cloudflare READMEs for API
+fields, export commands and Python-to-Worker parity checks.
 
 This study has a deliberately small error inventory and one-word budget.
 Real-word errors, capitalized names, multiple corruptions, many numeric cases,

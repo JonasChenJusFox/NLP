@@ -1,5 +1,6 @@
 import { createPredictor } from '../edge/model.mjs';
 import { createTextProcessor, METHODS } from '../edge/text.mjs';
+import { createOCRProcessor, OCR_SUBTYPES } from '../edge/ocr.mjs';
 
 const SYSTEMS = ['majority', 'A', 'B', 'C'];
 const MAX_BODY_BYTES = 32_768;
@@ -20,11 +21,13 @@ function json(value, status = 200) {
 
 function validate(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return 'Expected a JSON object.';
-  if (Object.keys(payload).some(key => !['text', 'method', 'seed'].includes(key))) return 'Unexpected request field.';
+  if (Object.keys(payload).some(key => !['text', 'method', 'seed', 'include_ocr', 'subtype'].includes(key))) return 'Unexpected request field.';
   if (typeof payload.text !== 'string' || Array.from(payload.text).length > 2000 || PYTHON_SPACE.test(payload.text)) {
     return 'Enter a non-empty SMS message of at most 2000 characters.';
   }
-  if (!METHODS.includes(payload.method === undefined ? 'substitution' : payload.method)) return 'Choose substitution, punctuation or repetition.';
+  if (![...METHODS, 'ocr_like'].includes(payload.method === undefined ? 'substitution' : payload.method)) return 'Choose substitution, punctuation, repetition or ocr_like.';
+  if (payload.include_ocr !== undefined && typeof payload.include_ocr !== 'boolean') return 'include_ocr must be a boolean.';
+  if (payload.subtype != null && (!OCR_SUBTYPES.includes(payload.subtype) || payload.method !== 'ocr_like')) return 'Choose a valid OCR subtype with method=ocr_like.';
   if (payload.seed !== undefined && (!Number.isInteger(payload.seed) || payload.seed < 0 || payload.seed > 4294967295)) {
     return 'Seed must be an integer from 0 to 4294967295.';
   }
@@ -32,12 +35,17 @@ function validate(payload) {
 }
 
 /** Initialize fixed model weights during Worker startup, outside request CPU time. */
-export function createWorker(loadData, assets) {
+export function createWorker(loadData, assets, loadOCRData = null) {
   let runtime;
   function models() {
     if (!runtime) {
       const data = loadData();
       runtime = { predictor: createPredictor(data), text: createTextProcessor(data.normalizer) };
+      if (loadOCRData) {
+        const ocrData = loadOCRData();
+        if (ocrData.original_model_id !== data.model_id) throw new Error('OCR model provenance mismatch.');
+        runtime.ocr = { predictor: createPredictor(ocrData), text: createOCRProcessor(ocrData) };
+      }
     }
     return runtime;
   }
@@ -49,8 +57,9 @@ export function createWorker(loadData, assets) {
       const path = new URL(request.url).pathname;
       if (path === '/api/health') {
         if (request.method !== 'GET') return json({ detail: 'Method not allowed.' }, 405);
-        const { predictor } = models();
-        return json({ status: 'ok', models_ready: true, model_id: predictor.modelId });
+        const { predictor, ocr } = models();
+        return json({ status: 'ok', models_ready: true, model_id: predictor.modelId,
+          ocr_ready: Boolean(ocr), ocr_model_id: ocr?.predictor.modelId ?? null });
       }
       if (path === '/api/analyze') {
         if (request.method !== 'POST') return json({ detail: 'Method not allowed.' }, 405);
@@ -67,8 +76,10 @@ export function createWorker(loadData, assets) {
         if (error) return json({ detail: error }, 422);
         const method = payload.method ?? 'substitution';
         const seed = payload.seed ?? 42;
-        const { predictor, text } = models();
-        const modified = text.perturb(payload.text, method, seed);
+        const { predictor, text, ocr } = models();
+        const useOCR = payload.include_ocr || method === 'ocr_like';
+        if (useOCR && !ocr) return json({ detail: 'OCR models are unavailable.' }, 503);
+        const modified = method === 'ocr_like' ? ocr.text.perturb(payload.text, seed, payload.subtype ?? null) : text.perturb(payload.text, method, seed);
         const normalized = text.normalize(modified.text);
         const normalizedOriginal = text.normalize(payload.text).text;
         const predictions = {};
@@ -79,7 +90,17 @@ export function createWorker(loadData, assets) {
             threshold: predictor.threshold(system)
           };
         }
-        return json({ original_text: payload.text, modified, normalized, predictions, seed, model_id: predictor.modelId });
+        const result = { original_text: payload.text, modified, normalized, predictions, seed, model_id: predictor.modelId };
+        if (useOCR) {
+          const traces = [payload.text, modified.text].map(input => ocr.text.normalizeTrace(input));
+          for (const [system, field] of [['C+OCR', 'text'], ['C+OCR_without_ocr', 'base_text']]) {
+            predictions[system] = { original: ocr.predictor.predict('C+OCR', traces[0][field]),
+              modified: ocr.predictor.predict('C+OCR', traces[1][field]), threshold: ocr.predictor.threshold('C+OCR') };
+          }
+          result.ocr = { model_id: ocr.predictor.modelId, normalized: traces[1],
+            recovery: method === 'ocr_like' ? ocr.text.recovery(payload.text, modified, traces[1]) : null };
+        }
+        return json(result);
       }
       if (path.startsWith('/api/')) return json({ detail: 'Not found.' }, 404);
       if (request.method !== 'GET' && request.method !== 'HEAD') return response('Method not allowed.', 405, 'text/plain; charset=utf-8');

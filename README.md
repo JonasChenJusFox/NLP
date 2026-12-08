@@ -4,9 +4,9 @@
 
 Live demonstration: **https://nlpsms.cc**
 
-This project compares four SMS classifiers on original messages and three
-controlled one-word edits, with a reproducible Python pipeline and a Cloudflare
-demonstration.
+This project compares four original SMS classifiers on controlled one-word
+edits, with an opt-in synthetic OCR follow-up, a reproducible Python pipeline
+and a Cloudflare demonstration.
 
 ## Team
 
@@ -85,7 +85,8 @@ edits and do not establish universal robustness or statistical significance.
 
 An opt-in follow-up experiment adds synthetic OCR-like noise, conservative
 C+OCR post-correction and a fixed-model preprocessing ablation. It preserves
-the original frozen study and default demo. See
+the original frozen study and default four-model demo. The frontend also offers
+three OCR noise subtypes, C+OCR correction logs and a fixed-model ablation. See
 [`docs/ocr-extension.md`](docs/ocr-extension.md) for verified literature,
 training/evaluation/freezing commands, metrics and limitations.
 
@@ -117,6 +118,12 @@ readiness, and `POST /api/analyze` returns text changes and four-model predictio
 Inputs are limited to 2,000 characters. Spam scores are estimated probabilities,
 not per-message accuracy.
 
+For the OCR comparison, first train the separate extension using the commands
+in `docs/ocr-extension.md`. The API loads `artifacts/ocr_extension/models.joblib`
+(override with `OCR_MODEL_PATH`). Select **Synthetic OCR-like noise** or check
+**Compare the C+OCR follow-up model**. Missing or incompatible OCR artifacts
+return HTTP 503 only for opted-in OCR requests; original inference stays available.
+
 ## Reproduce and test
 
 Keep new outputs separate from existing frozen models and results:
@@ -133,6 +140,23 @@ python -m pytest -q
 `backend.reference_audit` provide cleaning and audit tools; use `--help` for
 their output options. Recorded review decisions apply only to the recorded
 baseline. Evaluation checks the fitted artifact's data and implementation hashes.
+
+## TA revision and research reports
+
+The controlled C-60k follow-up, paired confidence intervals and recovery
+diagnostics are recorded in [report.md](report.md). The manuscript-editing prompt
+is in [paper.md](paper.md), and the machine-readable evidence is in
+[docs/revision-results.json](docs/revision-results.json).
+
+See [docs/reproducibility.md](docs/reproducibility.md) for the separate
+prepare/train/freeze/test workflow and analysis commands. These supplemental
+results reuse the previously evaluated project test set. The original frozen
+models and experiment implementation remain unchanged.
+
+The latest Excel report is
+[NLP_Revision_Report_20261207.xlsx](NLP_Revision_Report_20261207.xlsx).
+Workbook generation uses the optional dependencies in `requirements-report.txt`;
+the recorded human-review addendum remains pending until actual human checks.
 
 ## Cloudflare deployment
 

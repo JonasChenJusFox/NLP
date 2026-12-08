@@ -1,0 +1,8 @@
+[
+  {"left": "C60_t05", "right": "B60_t05"},
+  {"left": "C60_t05", "right": "C_original"},
+  {"left": "C60_selected", "right": "B_original"},
+  {"left": "C60_lr2_t05", "right": "C_original"},
+  {"left": "C60_lr2_t05", "right": "B60_t05"},
+  {"left": "B60_t05", "right": "B_original"}
+]

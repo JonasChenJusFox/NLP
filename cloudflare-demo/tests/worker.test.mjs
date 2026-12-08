@@ -25,7 +25,8 @@ test('built artifact serves the complete demo, assets, health and correct route 
   assert.equal((await worker.fetch(new Request(origin + '/api/unknown'))).status, 404);
   assert.equal((await worker.fetch(new Request(origin + '/api/analyze'))).status, 405);
   const health = await worker.fetch(new Request(origin + '/api/health'));
-  assert.deepEqual(await health.json(), {status:'ok',models_ready:true,model_id:'9439f39e3b9e7f45'});
+  assert.deepEqual(await health.json(), {status:'ok',models_ready:true,model_id:'9439f39e3b9e7f45',
+    ocr_ready:true,ocr_model_id:'0a5e55ba59107402'});
 });
 
 test('built artifact reproduces Python API tokens, logs, labels and scores', async () => {
@@ -53,7 +54,8 @@ test('API rejects malformed and out-of-budget requests and honors omitted defaul
   const invalid = [null, [], {}, {text:''}, {text:' \x1c\u0085'}, {text:123}, {text:'a'.repeat(2001)},
     {text:'hello',method:'unknown'}, {text:'hello',method:null}, {text:'hello',seed:-1},
     {text:'hello',seed:4294967296}, {text:'hello',seed:0.5}, {text:'hello',seed:null},
-    {text:'hello',extra:'unexpected'}];
+    {text:'hello',extra:'unexpected'}, {text:'hello',include_ocr:'true'}, {text:'hello',include_ocr:null},
+    {text:'hello',method:'ocr_like',subtype:'unknown'}, {text:'hello',subtype:'internal_space'}];
   for (const payload of invalid) assert.equal((await analyze(payload)).status, 422, JSON.stringify(payload));
   const malformed = await worker.fetch(new Request(origin + '/api/analyze', {method:'POST',body:'{'}));
   assert.equal(malformed.status, 400);
